@@ -155,6 +155,12 @@ code {
   padding-block: var(--section-y);
 }
 
+/* The navbar is fixed, so anchored sections need to stop below it.
+   Scoped to sections: #waitlist sets its own, larger offset. */
+section[id] {
+  scroll-margin-top: 96px;
+}
+
 /* White band with hairline rules, used by How it works and the FAQ. */
 .band {
   background: var(--surface);

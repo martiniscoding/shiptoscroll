@@ -32,12 +32,18 @@ const WAITLIST_ANCHOR = "#waitlist";
 }
 
 {
-  context === "hero" && LAUNCHED && (
-    <div class:list={["cta", className]}>
-      <a class="btn btn--primary" href="/download">Download for Mac</a>
-      <a class="btn btn--secondary" href="#how">Watch the demo</a>
-    </div>
-  )
+  context === "hero" &&
+    (LAUNCHED ? (
+      <div class:list={["cta", className]}>
+        <a class="btn btn--primary" href="/download">Download for Mac</a>
+        <a class="btn btn--secondary" href="#how">Watch the demo</a>
+      </div>
+    ) : (
+      <div class:list={["cta", className]}>
+        <a class="btn btn--primary" href={WAITLIST_ANCHOR}>Join the waitlist</a>
+        <a class="btn btn--secondary" href="#how">See how it works</a>
+      </div>
+    ))
 }
 
 {

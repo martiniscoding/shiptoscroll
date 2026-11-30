@@ -11,7 +11,7 @@
 import { WAITLIST_ENDPOINT } from "../config";
 ---
 
-<form class="waitlist" id="waitlist" data-endpoint={WAITLIST_ENDPOINT} novalidate>
+<form class="waitlist" id="waitlist-form" data-endpoint={WAITLIST_ENDPOINT} novalidate>
   <label class="visually-hidden" for="waitlist-email">Email address</label>
   <div class="waitlist__field">
     <input
@@ -31,7 +31,7 @@ import { WAITLIST_ENDPOINT } from "../config";
 </form>
 
 <script>
-  const form = document.querySelector<HTMLFormElement>("#waitlist");
+  const form = document.querySelector<HTMLFormElement>("#waitlist-form");
 
   if (form) {
     const input = form.querySelector<HTMLInputElement>(".waitlist__input")!;
@@ -93,7 +93,6 @@ import { WAITLIST_ENDPOINT } from "../config";
   .waitlist {
     width: 100%;
     max-width: 430px;
-    scroll-margin-top: 110px;
   }
 
   .waitlist__field {

@@ -8,9 +8,7 @@ import { Picture } from "astro:assets";
 import heroImage from "../assets/hero.jpg";
 import { LAUNCHED } from "../config";
 import CtaButtons from "./CtaButtons.astro";
-import WaitlistForm from "./WaitlistForm.astro";
 import Terminal from "./Terminal.astro";
-import Navbar from "./Navbar.astro";
 import BrandLogo from "./BrandLogo.astro";
 ---
 
@@ -26,8 +24,6 @@ import BrandLogo from "./BrandLogo.astro";
     fetchpriority="high"
   />
 
-  <Navbar />
-
   <div class="container hero__inner">
     <h1 class="hero__title">Your feed can wait.<br />Ship first.</h1>
 
@@ -37,7 +33,7 @@ import BrandLogo from "./BrandLogo.astro";
       Every push earns you 30 minutes of guilt-free scrolling.
     </p>
 
-    {LAUNCHED ? <CtaButtons context="hero" class="hero__cta" /> : <WaitlistForm />}
+    <CtaButtons context="hero" class="hero__cta" />
 
     <p class="hero__note">
       {
@@ -90,10 +86,11 @@ import BrandLogo from "./BrandLogo.astro";
     margin-top: 22px;
     color: var(--ink-soft);
     font-size: 1.0625rem;
-    line-height: 1.6;
+    /* Roomy enough that the oversized brand marks don't push their own
+       line taller than the rest of the paragraph. */
+    line-height: 1.75;
   }
 
-  .hero__inner :global(.waitlist),
   .hero__inner :global(.hero__cta) {
     margin-top: 32px;
   }

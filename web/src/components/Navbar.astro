@@ -1,7 +1,10 @@
 ---
 /**
- * White pill navigation bar that floats over the top of the hero.
- * Collapses to a stacked, centred layout on small screens.
+ * White pill navigation bar, fixed to the top of the window. It shrinks
+ * into a compact state once the page is scrolled, and on phones the link
+ * row is dropped while compact so the bar stays one row tall.
+ *
+ * Collapses to a stacked layout on small screens.
  */
 import { Image } from "astro:assets";
 import appIcon from "../assets/app-icon.png";
@@ -39,11 +42,40 @@ const links = [
   </div>
 </header>
 
+<script is:inline>
+  (() => {
+    const nav = document.querySelector(".nav");
+    if (!nav) return;
+
+    let queued = false;
+    const apply = () => {
+      queued = false;
+      nav.classList.toggle("nav--compact", window.scrollY > 24);
+    };
+
+    apply();
+    addEventListener(
+      "scroll",
+      () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(apply);
+      },
+      { passive: true },
+    );
+  })();
+</script>
+
 <style>
   .nav {
-    position: absolute;
+    position: fixed;
     inset: 20px 0 auto;
-    z-index: 10;
+    z-index: 100;
+    transition: top 0.22s ease;
+  }
+
+  .nav--compact {
+    top: 8px;
   }
 
   .nav__bar {
@@ -54,6 +86,11 @@ const links = [
     border: 1px solid var(--line);
     border-radius: var(--r-nav);
     padding: 11px 14px 11px 18px;
+    transition: padding 0.22s ease;
+  }
+
+  .nav--compact .nav__bar {
+    padding: 6px 10px 6px 12px;
   }
 
   .nav__brand {
@@ -73,8 +110,34 @@ const links = [
     text-decoration: none;
   }
 
+  .nav__brand {
+    transition: font-size 0.22s ease;
+  }
+
+  .nav--compact .nav__brand {
+    font-size: 16px;
+  }
+
   .nav__brand :global(img) {
     border-radius: 8px;
+    width: 34px;
+    height: 34px;
+    transition: width 0.22s ease, height 0.22s ease;
+  }
+
+  .nav--compact .nav__brand :global(img) {
+    width: 28px;
+    height: 28px;
+  }
+
+  .nav :global(.nav__cta) .btn {
+    transition: padding 0.22s ease, font-size 0.22s ease,
+      background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .nav--compact :global(.nav__cta) .btn {
+    padding: 10px 16px;
+    font-size: 0.875rem;
   }
 
   .nav__links {
@@ -135,6 +198,20 @@ const links = [
       gap: 8px 18px;
       border-top: 1px solid var(--line);
       padding-top: 12px;
+    }
+
+    .nav--compact {
+      top: 8px;
+    }
+
+    .nav--compact .nav__bar {
+      padding: 8px 10px 8px 12px;
+    }
+
+    /* A two-row bar pinned to a phone screen eats the page. Once you are
+       scrolling, keep only the brand and the button. */
+    .nav--compact .nav__links {
+      display: none;
     }
   }
 

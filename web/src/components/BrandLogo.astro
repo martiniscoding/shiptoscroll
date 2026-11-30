@@ -90,23 +90,42 @@ const REDDIT = "#FF4500";
     display: inline-block;
     width: auto;
     /* A touch of air so the marks read as marks, not as letters. */
-    margin-inline: 0.14em;
+    margin-inline: 0.18em;
+    /* The soft shadow does the lifting; the bob does the drifting. */
+    filter: drop-shadow(0 3px 5px rgb(26 24 20 / 0.22));
+    will-change: transform;
+    animation: brandlogo-float 5s ease-in-out infinite alternate;
   }
 
   /* Sized per mark: a solid red badge or orange disc carries more weight
      than an open glyph, so they are not set to the same height. */
   .brandlogo--x {
-    height: 0.98em;
-    vertical-align: -0.12em;
+    height: 1.32em;
+    vertical-align: -0.28em;
+    animation-delay: -0.4s;
   }
 
   .brandlogo--yt {
-    height: 0.98em;
-    vertical-align: -0.2em;
+    height: 1.32em;
+    vertical-align: -0.34em;
+    animation-delay: -3.4s;
   }
 
   .brandlogo--reddit {
-    height: 1.14em;
-    vertical-align: -0.27em;
+    height: 1.52em;
+    vertical-align: -0.44em;
+    animation-delay: -1.9s;
+    animation-duration: 5.6s;
+  }
+
+  /* Out of phase by the delays above, so the three never bob in lockstep. */
+  @keyframes brandlogo-float {
+    from {
+      transform: translateY(2.5px) rotate(-1.2deg);
+    }
+
+    to {
+      transform: translateY(-2.5px) rotate(1.2deg);
+    }
   }
 </style>
