@@ -1,0 +1,146 @@
+---
+/**
+ * "What you can block": the unimpressed lamb with a speech bubble, then
+ * three cards of example sites as plain text chips.
+ */
+import { Image } from "astro:assets";
+import lambUnimpressed from "../assets/lamb-unimpressed.png";
+
+const groups = [
+  {
+    title: "Social feeds",
+    items: ["X", "Instagram", "Reddit", "LinkedIn", "Facebook", "Threads"],
+  },
+  {
+    title: "Video rabbit holes",
+    items: ["YouTube", "Netflix", "Twitch", "Prime Video"],
+  },
+  {
+    title: "News, forums and chat",
+    items: ["Hacker News", "News sites", "Discord"],
+  },
+];
+---
+
+<section class="block section" id="block">
+  <div class="container">
+    <div class="block__head">
+      <div class="block__intro">
+        <h2>Lock whatever pulls you away.</h2>
+        <p class="lede">
+          Start with the usual suspects or add any website. Chat apps can be
+          closed while you're locked too.
+        </p>
+      </div>
+
+      <div class="block__lamb">
+        <p class="block__bubble">x.com again? Push first.</p>
+        <Image
+          src={lambUnimpressed}
+          alt="The ShipToScroll lamb looking unimpressed."
+          width={150}
+          height={150}
+          densities={[1, 2]}
+          loading="lazy"
+        />
+      </div>
+    </div>
+
+    <div class="block__grid">
+      {
+        groups.map((group) => (
+          <div class="card block__card">
+            <h3>{group.title}</h3>
+            <ul class="block__chips">
+              {group.items.map((item) => (
+                <li class="chip">{item}</li>
+              ))}
+              {group.title === "News, forums and chat" && (
+                <li class="chip chip--add">Any site you add</li>
+              )}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .block__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 32px;
+    margin-bottom: 44px;
+  }
+
+  .block__intro {
+    max-width: 680px;
+  }
+
+  .block__intro .lede {
+    margin-top: 16px;
+    max-width: 48ch;
+  }
+
+  .block__lamb {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+
+  .block__bubble {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-card-sm);
+    padding: 11px 16px;
+    color: var(--ink);
+    font-size: 0.9375rem;
+    white-space: nowrap;
+  }
+
+  .block__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+  }
+
+  .block__card h3 {
+    margin-bottom: 16px;
+  }
+
+  .block__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  @media (max-width: 860px) {
+    .block__head {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 24px;
+    }
+
+    .block__lamb {
+      align-self: flex-end;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .block__bubble {
+      white-space: normal;
+      font-size: 0.875rem;
+    }
+
+    .block__lamb :global(img) {
+      width: 112px;
+      height: 112px;
+    }
+  }
+</style>
