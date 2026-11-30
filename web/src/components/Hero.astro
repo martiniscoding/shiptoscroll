@@ -5,7 +5,7 @@
  * in the open sky.
  */
 import { Picture } from "astro:assets";
-import heroImage from "../assets/hero.jpg";
+import heroImage from "../assets/hero.png";
 import { LAUNCHED } from "../config";
 import CtaButtons from "./CtaButtons.astro";
 import Terminal from "./Terminal.astro";
@@ -35,13 +35,15 @@ import BrandLogo from "./BrandLogo.astro";
 
     <CtaButtons context="hero" class="hero__cta" />
 
-    <p class="hero__note">
-      {
-        LAUNCHED
-          ? "Free 7-day trial. macOS 14 or later on Apple Silicon."
-          : "Launching soon for macOS. The waitlist gets the $9 launch price."
-      }
-    </p>
+    {
+      /* Pre-launch the hero carries no note: the closing waitlist section
+         already says when it ships and what the list gets. */
+      LAUNCHED && (
+        <p class="hero__note">
+          Free 7-day trial. macOS 14 or later on Apple Silicon.
+        </p>
+      )
+    }
 
     <Terminal animate class="hero__terminal" />
   </div>
