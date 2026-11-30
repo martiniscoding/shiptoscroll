@@ -1,11 +1,10 @@
 ---
 /**
- * Small monochrome brand marks used inline in the hero sentence.
+ * Brand marks used inline in the hero sentence, in each service's own
+ * colours: X black, Reddit orange, YouTube red.
  *
- * They inherit the surrounding text colour, so they sit in a paragraph
- * the way a word does rather than shouting over it. Each one carries an
- * aria-label, so a screen reader still reads the sentence as
- * "keeps X, Reddit and YouTube locked".
+ * Each one carries an aria-label, so a screen reader still reads the
+ * sentence as "keeps X, Reddit and YouTube locked".
  */
 interface Props {
   name: "x" | "reddit" | "youtube";
@@ -17,8 +16,7 @@ const { name, class: className } = Astro.props;
 const labels = { x: "X", reddit: "Reddit", youtube: "YouTube" } as const;
 const label = labels[name];
 
-// Unique per instance so repeated marks don't share a mask id.
-const uid = `snoo-${Math.random().toString(36).slice(2, 9)}`;
+const REDDIT = "#FF4500";
 ---
 
 {
@@ -30,7 +28,7 @@ const uid = `snoo-${Math.random().toString(36).slice(2, 9)}`;
       aria-label={label}
     >
       <path
-        fill="currentColor"
+        fill="#000000"
         d="M714.163 519.284 1160.89 0h-105.86L667.137 450.887 357.328 0H0l468.492 681.821L0 1226.37h105.866l409.625-476.152 327.181 476.152H1200L714.137 519.284h.026ZM569.165 687.828l-47.468-67.894-377.686-540.24h162.604l304.797 435.991 47.468 67.894 396.2 566.721H892.476L569.165 687.854v-.026Z"
       />
     </svg>
@@ -46,10 +44,10 @@ const uid = `snoo-${Math.random().toString(36).slice(2, 9)}`;
       aria-label={label}
     >
       <path
-        fill="currentColor"
-        fill-rule="evenodd"
-        d="M27.4 3.12A3.51 3.51 0 0 0 24.93.63C22.75 0 14 0 14 0S5.25 0 3.07.63A3.51 3.51 0 0 0 .6 3.12C0 5.31 0 10 0 10s0 4.69.6 6.88a3.51 3.51 0 0 0 2.47 2.49C5.25 20 14 20 14 20s8.75 0 10.93-.63a3.51 3.51 0 0 0 2.47-2.49C28 14.69 28 10 28 10s0-4.69-.6-6.88ZM11.2 14.29V5.71L18.5 10l-7.3 4.29Z"
+        fill="#FF0000"
+        d="M27.4 3.12A3.51 3.51 0 0 0 24.93.63C22.75 0 14 0 14 0S5.25 0 3.07.63A3.51 3.51 0 0 0 .6 3.12C0 5.31 0 10 0 10s0 4.69.6 6.88a3.51 3.51 0 0 0 2.47 2.49C5.25 20 14 20 14 20s8.75 0 10.93-.63a3.51 3.51 0 0 0 2.47-2.49C28 14.69 28 10 28 10s0-4.69-.6-6.88Z"
       />
+      <path fill="#FFFFFF" d="M11.2 14.29 18.5 10l-7.3-4.29Z" />
     </svg>
   )
 }
@@ -62,30 +60,27 @@ const uid = `snoo-${Math.random().toString(36).slice(2, 9)}`;
       role="img"
       aria-label={label}
     >
-      <mask id={uid}>
-        <rect width="32" height="32" fill="black" />
-        <circle cx="20.6" cy="5.2" r="2.2" fill="white" />
-        <path
-          d="M16 12.2 19.9 6"
-          stroke="white"
-          stroke-width="1.9"
-          stroke-linecap="round"
-          fill="none"
-        />
-        <circle cx="6.9" cy="18.6" r="3.1" fill="white" />
-        <circle cx="25.1" cy="18.6" r="3.1" fill="white" />
-        <ellipse cx="16" cy="19.4" rx="10.8" ry="7.6" fill="white" />
-        <circle cx="12.2" cy="18.3" r="1.85" fill="black" />
-        <circle cx="19.8" cy="18.3" r="1.85" fill="black" />
-        <path
-          d="M11.8 23.1Q16 26.4 20.2 23.1"
-          stroke="black"
-          stroke-width="1.5"
-          stroke-linecap="round"
-          fill="none"
-        />
-      </mask>
-      <rect width="32" height="32" fill="currentColor" mask={`url(#${uid})`} />
+      <circle cx="16" cy="16" r="16" fill={REDDIT} />
+      <path
+        d="M16 12.6 18.6 8.9"
+        stroke="#FFFFFF"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        fill="none"
+      />
+      <circle cx="19.1" cy="8.4" r="1.75" fill="#FFFFFF" />
+      <circle cx="9.1" cy="17.9" r="2.3" fill="#FFFFFF" />
+      <circle cx="22.9" cy="17.9" r="2.3" fill="#FFFFFF" />
+      <ellipse cx="16" cy="18.4" rx="8" ry="5.9" fill="#FFFFFF" />
+      <circle cx="13.2" cy="17.9" r="1.35" fill={REDDIT} />
+      <circle cx="18.8" cy="17.9" r="1.35" fill={REDDIT} />
+      <path
+        d="M13 21.3Q16 23.7 19 21.3"
+        stroke={REDDIT}
+        stroke-width="1.25"
+        stroke-linecap="round"
+        fill="none"
+      />
     </svg>
   )
 }
@@ -95,22 +90,23 @@ const uid = `snoo-${Math.random().toString(36).slice(2, 9)}`;
     display: inline-block;
     width: auto;
     /* A touch of air so the marks read as marks, not as letters. */
-    margin-inline: 0.12em;
+    margin-inline: 0.14em;
   }
 
-  /* Sized per mark so they read as optically equal weight in a sentence. */
+  /* Sized per mark: a solid red badge or orange disc carries more weight
+     than an open glyph, so they are not set to the same height. */
   .brandlogo--x {
-    height: 1.02em;
-    vertical-align: -0.14em;
+    height: 0.98em;
+    vertical-align: -0.12em;
   }
 
   .brandlogo--yt {
-    height: 1.06em;
-    vertical-align: -0.22em;
+    height: 0.98em;
+    vertical-align: -0.2em;
   }
 
   .brandlogo--reddit {
-    height: 1.34em;
-    vertical-align: -0.36em;
+    height: 1.14em;
+    vertical-align: -0.27em;
   }
 </style>
