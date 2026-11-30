@@ -1,0 +1,74 @@
+---
+/**
+ * The single place where the LAUNCHED flag decides what the call-to-action
+ * buttons say and where they point. Every other component just asks for the
+ * buttons that belong in its slot.
+ */
+import { LAUNCHED, BUY_URL } from "../config";
+
+interface Props {
+  context: "nav" | "hero" | "pricing" | "footer";
+  class?: string;
+}
+
+const { context, class: className } = Astro.props;
+
+/** Pre-launch, every button simply sends people to the hero form. */
+const WAITLIST_ANCHOR = "#waitlist";
+---
+
+{
+  context === "nav" &&
+    (LAUNCHED ? (
+      <div class:list={["cta", className]}>
+        <a class="btn btn--secondary" href={BUY_URL}>Buy for $9</a>
+        <a class="btn btn--primary" href="/download">Download</a>
+      </div>
+    ) : (
+      <div class:list={["cta", className]}>
+        <a class="btn btn--primary" href={WAITLIST_ANCHOR}>Join the waitlist</a>
+      </div>
+    ))
+}
+
+{
+  context === "hero" && LAUNCHED && (
+    <div class:list={["cta", className]}>
+      <a class="btn btn--primary" href="/download">Download for Mac</a>
+      <a class="btn btn--secondary" href="#how">Watch the demo</a>
+    </div>
+  )
+}
+
+{
+  context === "pricing" &&
+    (LAUNCHED ? (
+      <a class:list={["btn", "btn--primary", className]} href={BUY_URL}>Buy for $9</a>
+    ) : (
+      <a class:list={["btn", "btn--primary", className]} href={WAITLIST_ANCHOR}>
+        Join the waitlist
+      </a>
+    ))
+}
+
+{
+  context === "footer" &&
+    (LAUNCHED ? (
+      <a class:list={["btn", "btn--onnavy", className]} href="/download">
+        Download for Mac
+      </a>
+    ) : (
+      <a class:list={["btn", "btn--onnavy", className]} href={WAITLIST_ANCHOR}>
+        Join the waitlist
+      </a>
+    ))
+}
+
+<style>
+  .cta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+</style>

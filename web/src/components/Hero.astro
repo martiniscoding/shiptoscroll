@@ -1,0 +1,141 @@
+---
+/**
+ * Full-bleed hero: the lamb-by-the-lake painting with the headline, the
+ * call to action for the current site mode, and the terminal card centred
+ * in the open sky.
+ */
+import { Picture } from "astro:assets";
+import heroImage from "../assets/hero.jpg";
+import { LAUNCHED } from "../config";
+import CtaButtons from "./CtaButtons.astro";
+import WaitlistForm from "./WaitlistForm.astro";
+import Terminal from "./Terminal.astro";
+import Navbar from "./Navbar.astro";
+---
+
+<section class="hero">
+  <Picture
+    class="hero__bg"
+    src={heroImage}
+    formats={["avif", "webp"]}
+    widths={[768, 1280, 1920]}
+    sizes="100vw"
+    alt="A calm lamb wearing a code badge, resting under a tree beside a quiet lake."
+    loading="eager"
+    fetchpriority="high"
+  />
+
+  <Navbar />
+
+  <div class="container hero__inner">
+    <h1 class="hero__title">Your feed can wait.<br />Ship first.</h1>
+
+    <p class="hero__lede">
+      ShipToScroll keeps X, Instagram and YouTube locked on your Mac until you
+      push code. Every push earns you 30 minutes of guilt-free scrolling.
+    </p>
+
+    {LAUNCHED ? <CtaButtons context="hero" class="hero__cta" /> : <WaitlistForm />}
+
+    <p class="hero__note">
+      {
+        LAUNCHED
+          ? "Free 7-day trial. macOS 14 or later on Apple Silicon."
+          : "Launching soon for macOS. The waitlist gets the $9 launch price."
+      }
+    </p>
+
+    <Terminal animate class="hero__terminal" />
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 880px;
+    padding-block: 150px 64px;
+    overflow: hidden;
+  }
+
+  .hero :global(.hero__bg) {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* Keeps the lamb in frame on the bottom left. */
+    object-position: 0% 50%;
+  }
+
+  .hero__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .hero__title {
+    color: var(--ink);
+  }
+
+  .hero__lede {
+    max-width: 46ch;
+    margin-top: 22px;
+    color: var(--ink-soft);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+
+  .hero__inner :global(.waitlist),
+  .hero__inner :global(.hero__cta) {
+    margin-top: 32px;
+  }
+
+  .hero__note {
+    margin-top: 14px;
+    color: var(--ink-soft);
+    font-size: 0.875rem;
+  }
+
+  .hero__inner :global(.hero__terminal) {
+    margin-top: 42px;
+  }
+
+  /* Tablet: ease the crop right so the headline clears the tree. */
+  @media (max-width: 1080px) {
+    .hero {
+      min-height: 820px;
+    }
+
+    .hero :global(.hero__bg) {
+      object-position: 18% 50%;
+    }
+  }
+
+  /* Mobile: the painting is far wider than the viewport, so any crop that
+     keeps the lamb puts him directly under the text. Show the open lake
+     side instead; the lamb reappears further down the page. */
+  @media (max-width: 820px) {
+    .hero {
+      min-height: 760px;
+      padding-block: 128px 56px;
+    }
+
+    .hero :global(.hero__bg) {
+      object-position: 62% 50%;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .hero {
+      min-height: 720px;
+      /* Clears the two-row navbar with room to breathe. */
+      padding-block: 190px 48px;
+    }
+  }
+</style>

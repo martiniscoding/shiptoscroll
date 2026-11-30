@@ -1,0 +1,167 @@
+---
+/**
+ * Pre-launch email capture. Posts to WAITLIST_ENDPOINT with fetch and
+ * reports the result inline, so the page never navigates away.
+ *
+ * Swapping provider: most of them (Formspree, Buttondown, ConvertKit,
+ * Loops, a Vercel function) accept a JSON POST of { email }. If yours
+ * wants form-encoded data instead, change the `body` and `headers` in
+ * the submit handler below; nothing else needs to move.
+ */
+import { WAITLIST_ENDPOINT } from "../config";
+---
+
+<form class="waitlist" id="waitlist" data-endpoint={WAITLIST_ENDPOINT} novalidate>
+  <label class="visually-hidden" for="waitlist-email">Email address</label>
+  <div class="waitlist__field">
+    <input
+      id="waitlist-email"
+      class="waitlist__input"
+      type="email"
+      name="email"
+      placeholder="you@example.com"
+      autocomplete="email"
+      required
+    />
+    <button class="btn btn--primary waitlist__submit" type="submit">
+      Join the waitlist
+    </button>
+  </div>
+  <p class="waitlist__status" role="status" aria-live="polite"></p>
+</form>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("#waitlist");
+
+  if (form) {
+    const input = form.querySelector<HTMLInputElement>(".waitlist__input")!;
+    const button = form.querySelector<HTMLButtonElement>(".waitlist__submit")!;
+    const status = form.querySelector<HTMLParagraphElement>(".waitlist__status")!;
+    const endpoint = form.dataset.endpoint ?? "";
+    const configured = /^https?:\/\//i.test(endpoint);
+
+    const say = (message: string, kind: "ok" | "error") => {
+      status.textContent = message;
+      status.dataset.kind = kind;
+    };
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const email = input.value.trim();
+      if (!input.checkValidity() || !email) {
+        say("Please enter a valid email address.", "error");
+        input.focus();
+        return;
+      }
+
+      if (!configured) {
+        say("The waitlist isn't connected yet. Try again shortly.", "error");
+        return;
+      }
+
+      button.disabled = true;
+      const original = button.textContent;
+      button.textContent = "Joining…";
+      say("", "ok");
+
+      try {
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({ email }),
+        });
+
+        if (!response.ok) throw new Error(String(response.status));
+
+        form.reset();
+        say("You're on the list. We'll email you at launch.", "ok");
+      } catch {
+        say("That didn't go through. Please try again, or email us.", "error");
+      } finally {
+        button.disabled = false;
+        button.textContent = original;
+      }
+    });
+  }
+</script>
+
+<style>
+  .waitlist {
+    width: 100%;
+    max-width: 430px;
+    scroll-margin-top: 110px;
+  }
+
+  .waitlist__field {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    padding: 6px;
+  }
+
+  .waitlist__field:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(44, 95, 208, 0.18);
+  }
+
+  .waitlist__input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    padding: 11px 12px;
+  }
+
+  .waitlist__input::placeholder {
+    color: #8094b3;
+  }
+
+  .waitlist__input:focus {
+    outline: none;
+  }
+
+  .waitlist__submit {
+    flex-shrink: 0;
+  }
+
+  .waitlist__status:empty {
+    display: none;
+  }
+
+  .waitlist__status {
+    margin-top: 10px;
+    font-size: 0.875rem;
+    color: var(--ink-soft);
+  }
+
+  .waitlist__status[data-kind="error"] {
+    color: #a3341f;
+  }
+
+  @media (max-width: 480px) {
+    .waitlist__field {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .waitlist__input {
+      padding: 12px;
+      text-align: center;
+    }
+
+    .waitlist__submit {
+      width: 100%;
+    }
+  }
+</style>

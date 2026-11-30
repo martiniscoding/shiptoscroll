@@ -1,0 +1,71 @@
+---
+/**
+ * The small terminal card showing a push earning scroll time.
+ * With `animate`, the command types itself out once and the result line
+ * fades in after it. The final state is in the HTML, so it is correct
+ * without JavaScript and for anyone who prefers reduced motion.
+ */
+interface Props {
+  animate?: boolean;
+  class?: string;
+}
+
+const { animate = false, class: className } = Astro.props;
+const command = "git push origin main";
+---
+
+<div class:list={["terminal", className]} data-animate={animate ? "" : undefined}>
+  <p class="terminal__line">
+    <span class="terminal__prompt">$ </span><span class="terminal__cmd"
+      >{command}</span
+    >
+  </p>
+  <p class="terminal__out">ShipToScroll: +30 min earned, x.com unlocked</p>
+</div>
+
+{
+  animate && (
+    <script is:inline>
+      (() => {
+        const card = document.currentScript.previousElementSibling;
+        if (!card || !card.hasAttribute("data-animate")) return;
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+        const cmd = card.querySelector(".terminal__cmd");
+        const out = card.querySelector(".terminal__out");
+        const text = cmd.textContent;
+
+        // Hide before first paint, keeping the card's height reserved.
+        cmd.textContent = "";
+        out.style.opacity = "0";
+
+        const start = () => {
+          let i = 0;
+          const tick = () => {
+            cmd.textContent = text.slice(0, ++i);
+            if (i < text.length) {
+              setTimeout(tick, 45);
+            } else {
+              out.style.transition = "opacity 420ms ease";
+              out.style.opacity = "1";
+            }
+          };
+          setTimeout(tick, 450);
+        };
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", start, { once: true });
+        } else {
+          start();
+        }
+      })();
+    </script>
+  )
+}
+
+<style>
+  .terminal__line,
+  .terminal__out {
+    min-height: 1.6em;
+  }
+</style>
