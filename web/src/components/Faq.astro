@@ -1,0 +1,81 @@
+---
+/**
+ * FAQ: a white band with a two-column auto-fit grid of plain
+ * question-and-answer pairs. No accordions, nothing to click.
+ */
+const faqs = [
+  {
+    q: "Does my code leave my Mac?",
+    a: "No. ShipToScroll only notices that a push happened in the folders you choose. It never reads, uploads or stores your code.",
+  },
+  {
+    q: "Do private and work repos count?",
+    a: "Yes. Any git repo on your Mac works, whether it's on GitHub, GitLab, Bitbucket or your company's own server.",
+  },
+  {
+    q: "Which browsers does it work with?",
+    a: "Safari, Chrome, Arc, Brave and Edge. Firefox support is on the list.",
+  },
+  {
+    q: "What if I really need X right now?",
+    a: "You get 3 emergency passes every month. The lamb will judge you a little.",
+  },
+  {
+    q: "I don't code every day. Is it for me?",
+    a: "Unused minutes stay saved, and emergency passes cover the odd off day. Focus-session unlocks are coming next.",
+  },
+  {
+    q: "What do I need?",
+    a: "A Mac with Apple Silicon running macOS 14 or later, and git.",
+  },
+];
+---
+
+<section class="faq band--top section" id="faq">
+  <div class="container">
+    <h2 class="faq__title">Questions</h2>
+
+    <div class="faq__grid">
+      {
+        faqs.map((item) => (
+          <div class="faq__item">
+            <h3>{item.q}</h3>
+            <p>{item.a}</p>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq__title {
+    margin-bottom: 48px;
+  }
+
+  .faq__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 36px 40px;
+  }
+
+  .faq__item h3 {
+    margin-bottom: 8px;
+  }
+
+  .faq__item p {
+    color: var(--muted);
+    font-size: 0.9375rem;
+    line-height: 1.65;
+  }
+
+  @media (max-width: 720px) {
+    .faq__title {
+      margin-bottom: 32px;
+    }
+
+    .faq__grid {
+      gap: 28px;
+    }
+  }
+</style>

@@ -1,0 +1,122 @@
+---
+/**
+ * Navy footer: the calm lamb and a closing line, the mode-aware button,
+ * then the copyright and legal links under a hairline divider.
+ */
+import { Image } from "astro:assets";
+import lambCalm from "../assets/lamb-calm.png";
+import CtaButtons from "./CtaButtons.astro";
+import { CONTACT_EMAIL } from "../config";
+---
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer__top">
+      <div class="footer__brand">
+        <Image
+          src={lambCalm}
+          alt="The ShipToScroll lamb, calm and content."
+          width={96}
+          height={96}
+          densities={[1, 2]}
+          loading="lazy"
+        />
+        <h2>Your feed will still be there.</h2>
+      </div>
+
+      <CtaButtons context="footer" />
+    </div>
+
+    <div class="footer__bottom">
+      <p>&copy; 2026 ShipToScroll</p>
+      <nav class="footer__links" aria-label="Legal">
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+        <a href="/refunds">Refunds</a>
+        <a href={`mailto:${CONTACT_EMAIL}`}>Contact</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background: var(--footer);
+    color: #fff;
+    padding-block: 64px 36px;
+  }
+
+  .footer__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+    padding-bottom: 52px;
+  }
+
+  .footer__brand {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+  }
+
+  .footer__brand h2 {
+    color: #fff;
+    font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+  }
+
+  .footer__bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    padding-top: 24px;
+    font-size: 0.875rem;
+    color: #b7c5dc;
+  }
+
+  .footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 26px;
+  }
+
+  .footer__links a {
+    color: #b7c5dc;
+    text-decoration: none;
+  }
+
+  .footer__links a:hover {
+    color: #fff;
+    text-decoration: underline;
+  }
+
+  @media (max-width: 760px) {
+    .footer__top {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 28px;
+      padding-bottom: 40px;
+    }
+
+    .footer__brand {
+      gap: 16px;
+    }
+
+    .footer__brand :global(img) {
+      width: 72px;
+      height: 72px;
+    }
+
+    .footer__bottom {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .footer__links {
+      gap: 18px;
+    }
+  }
+</style>
