@@ -1,0 +1,108 @@
+# ShipToScroll
+
+Monorepo. The marketing site lives in `web/`. The SwiftUI menu bar app will
+live in `app/`.
+
+```
+web/
+  astro.config.mjs      site URL + sitemap (filters out /locked)
+  vercel.json           /download -> /#pricing
+  scripts/og.html       source for the 1200x630 Open Graph image
+  scripts/og.mjs        renders it with headless Chrome: npm run og
+  src/config.ts         LAUNCHED flag and every placeholder
+  src/styles/global.css design tokens and shared primitives
+  src/layouts/          BaseLayout (head, SEO), LegalLayout
+  src/components/       Navbar, Hero, WaitlistForm, Terminal, BlockList,
+                        HowItWorks, Pricing, Faq, Footer, CtaButtons
+  src/pages/            index, locked, privacy, terms, refunds, 404
+```
+
+## Run it locally
+
+```sh
+cd web
+npm install
+npm run dev      # http://localhost:4321
+npm run build    # static output in web/dist
+npm run preview  # serve the built site
+```
+
+## Before launch
+
+Everything that needs a real value is a bracketed placeholder, so
+`grep -rn "\[" web/src/config.ts web/src/pages` finds all of it.
+
+1. **`web/src/config.ts`** — `WAITLIST_ENDPOINT`, `BUY_URL`,
+   `CONTACT_EMAIL`. `SITE_URL` is already `https://shiptoscroll.com`.
+2. **Legal pages** — `/privacy`, `/terms` and `/refunds` have the right
+   shape but every section body is a placeholder, including the
+   `Last updated [DATE]` line. Nothing in them is a real legal claim.
+3. **Waitlist provider** — the form posts `{ "email": "..." }` as JSON to
+   `WAITLIST_ENDPOINT`. Formspree, Buttondown, ConvertKit, Loops and a
+   Vercel function all accept that shape. If yours wants form-encoded
+   data, change the `body` and `headers` in the submit handler in
+   `src/components/WaitlistForm.astro`; nothing else needs to move.
+
+## Switching to launch mode
+
+Set one flag in `web/src/config.ts`:
+
+```ts
+export const LAUNCHED = true;
+```
+
+That changes, with no other edits:
+
+| Slot    | `false` (now)                   | `true`                                |
+| ------- | ------------------------------- | ------------------------------------- |
+| Navbar  | Join the waitlist               | Buy for $9 (secondary) + Download     |
+| Hero    | email form + waitlist note      | Download for Mac + Watch the demo     |
+| Pricing | Join the waitlist               | Buy for $9 -> `BUY_URL`               |
+| Footer  | Join the waitlist               | Download for Mac                      |
+
+`BUY_URL` must be set first, or the buy buttons will point at the
+placeholder. `/download` redirects to `/#pricing` until you repoint it in
+`vercel.json` at the GitHub Releases `.dmg`.
+
+## Deploying to Vercel
+
+1. Push the repo to GitHub.
+2. In Vercel, **Add New -> Project**, import the repo.
+3. Set **Root Directory** to `web`. Vercel detects Astro and uses
+   `npm run build` with output `dist`; leave those alone.
+4. Deploy.
+5. **Settings -> Domains**, add `shiptoscroll.com` and `www.shiptoscroll.com`.
+   Vercel will show the DNS records to add at your registrar: an `A` record
+   for the apex pointing at `76.76.21.21`, and a `CNAME` for `www` pointing
+   at `cname.vercel-dns.com`. Vercel issues the certificate once DNS
+   resolves. Pick one as primary so the other redirects to it.
+
+If `SITE_URL` ever changes, update it in `src/config.ts` — canonical URLs,
+Open Graph tags, the sitemap and `robots.txt` all read from there, except
+the `Sitemap:` line in `public/robots.txt`, which is literal.
+
+## The Open Graph image
+
+`web/public/og.png` is committed. To regenerate it after editing
+`scripts/og.html`:
+
+```sh
+cd web && npm run og
+```
+
+It drives headless Chrome over the DevTools protocol, so it needs no npm
+package. It compresses the result with sharp when Astro's copy is
+installed, and ships the raw screenshot when it isn't.
+
+## Notes
+
+- Plain CSS with custom properties. No Tailwind, no UI framework.
+- The only JavaScript is the waitlist form and the hero terminal
+  animation. Both are small enough that Astro inlines them, so the built
+  site loads no separate JS file.
+- Fonts are self-hosted through Fontsource (latin-400 subsets only):
+  Instrument Serif for headings, JetBrains Mono for code. Body text uses
+  the system stack.
+- The hero crop shifts toward the lake below 820px. The painting is
+  2.3:1, so on a phone no crop keeps the lamb without putting him
+  directly under the headline.
