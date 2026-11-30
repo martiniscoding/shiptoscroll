@@ -19,12 +19,16 @@ web/
 
 ## Run it locally
 
+The local port is set to 3001 in `astro.config.mjs` (`server.port`), which
+covers both `dev` and `preview`. Override it for a single run with
+`--port`.
+
 ```sh
 cd web
 npm install
-npm run dev      # http://localhost:4321
+npm run dev      # http://localhost:3001
 npm run build    # static output in web/dist
-npm run preview  # serve the built site
+npm run preview  # serve the built site, also on 3001
 ```
 
 ## Before launch
