@@ -6,9 +6,32 @@ import HowItWorks from "../components/HowItWorks.astro";
 import Pricing from "../components/Pricing.astro";
 import Faq from "../components/Faq.astro";
 import Footer from "../components/Footer.astro";
+import { SITE_URL, DEFAULT_DESCRIPTION } from "../config";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "ShipToScroll",
+  description: DEFAULT_DESCRIPTION,
+  url: SITE_URL,
+  operatingSystem: "macOS",
+  applicationCategory: "ProductivityApplication",
+  offers: {
+    "@type": "Offer",
+    price: 9,
+    priceCurrency: "USD",
+  },
+};
 ---
 
 <BaseLayout>
+  <script
+    slot="head"
+    type="application/ld+json"
+    is:inline
+    set:html={JSON.stringify(jsonLd)}
+  />
+
   <main>
     <Hero />
     <BlockList />

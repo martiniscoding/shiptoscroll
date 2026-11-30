@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /locked
+
+Sitemap: https://shiptoscroll.com/sitemap-index.xml
