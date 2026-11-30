@@ -1,0 +1,105 @@
+---
+/**
+ * "How it works": a white band holding the three steps, numbered in
+ * large serif accent figures, with the celebrating lamb in the header.
+ */
+import { Image } from "astro:assets";
+import lambCelebrating from "../assets/lamb-celebrating.png";
+---
+
+<section class="how band section" id="how">
+  <div class="container">
+    <div class="how__head">
+      <h2>How it works</h2>
+      <Image
+        src={lambCelebrating}
+        alt="The ShipToScroll lamb celebrating a push."
+        width={170}
+        height={166}
+        densities={[1, 2]}
+        loading="lazy"
+      />
+    </div>
+
+    <ol class="how__steps">
+      <li class="how__step">
+        <span class="how__num" aria-hidden="true">1</span>
+        <h3>Pick your distractions</h3>
+        <p>Choose the sites and apps that eat your day. They lock right away.</p>
+      </li>
+      <li class="how__step">
+        <span class="how__num" aria-hidden="true">2</span>
+        <h3>Choose your repos</h3>
+        <p>
+          Point it at the folders you code in. Private and work repos count,
+          and your code never leaves your Mac.
+        </p>
+      </li>
+      <li class="how__step">
+        <span class="how__num" aria-hidden="true">3</span>
+        <h3>Push to unlock</h3>
+        <p>
+          Every <code>git push</code> adds 30 minutes. The timer only runs while
+          you're on a blocked site.
+        </p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<style>
+  .how__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+    margin-bottom: 56px;
+  }
+
+  .how__steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 40px 36px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .how__num {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: 2.75rem;
+    line-height: 1;
+    color: var(--accent);
+    margin-bottom: 18px;
+  }
+
+  .how__step h3 {
+    margin-bottom: 10px;
+  }
+
+  .how__step p {
+    color: var(--muted);
+    font-size: 0.9375rem;
+    line-height: 1.65;
+  }
+
+  @media (max-width: 720px) {
+    .how__head {
+      margin-bottom: 40px;
+    }
+
+    .how__head :global(img) {
+      width: 120px;
+      height: 117px;
+    }
+
+    .how__steps {
+      gap: 32px;
+    }
+
+    .how__num {
+      margin-bottom: 10px;
+    }
+  }
+</style>
