@@ -1,0 +1,146 @@
+---
+/**
+ * Pricing: the pitch on the left, the lifetime licence card on the right.
+ * The card's button follows the LAUNCHED flag.
+ */
+import CtaButtons from "./CtaButtons.astro";
+
+const included = [
+  "One-time payment",
+  "Works with private and work repos",
+  "Everything stays on your Mac",
+];
+---
+
+<section class="pricing section" id="pricing">
+  <div class="container pricing__grid">
+    <div class="pricing__intro">
+      <h2>Pay once. Keep it.</h2>
+      <p class="lede">
+        No subscription. Try it free for 7 days, then buy a license if it keeps
+        you shipping.
+      </p>
+    </div>
+
+    <div class="card pricing__card">
+      <h3>Lifetime license</h3>
+
+      <p class="pricing__price">
+        <span class="pricing__now">$9</span>
+        <s class="pricing__was">$15</s>
+      </p>
+
+      <p class="pricing__terms">
+        Launch price for the first 100 buyers. ₹399 in India.
+      </p>
+
+      <ul class="pricing__list">
+        {
+          included.map((item) => (
+            <li>
+              <svg
+                class="pricing__check"
+                viewBox="0 0 16 16"
+                width="16"
+                height="16"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M3 8.5l3.2 3.2L13 5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <span>{item}</span>
+            </li>
+          ))
+        }
+      </ul>
+
+      <CtaButtons context="pricing" class="pricing__cta" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .pricing__grid {
+    display: grid;
+    grid-template-columns: 1fr minmax(320px, 400px);
+    align-items: center;
+    gap: 56px;
+  }
+
+  .pricing__intro .lede {
+    margin-top: 16px;
+    max-width: 42ch;
+  }
+
+  .pricing__card {
+    padding: 28px;
+  }
+
+  .pricing__price {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .pricing__now {
+    font-family: var(--font-serif);
+    font-size: 3.5rem;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .pricing__was {
+    color: var(--muted);
+    font-size: 1.125rem;
+  }
+
+  .pricing__terms {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  .pricing__list {
+    list-style: none;
+    margin: 22px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 11px;
+  }
+
+  .pricing__list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.9375rem;
+  }
+
+  .pricing__check {
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .pricing__card :global(.pricing__cta) {
+    width: 100%;
+    margin-top: 26px;
+  }
+
+  @media (max-width: 900px) {
+    .pricing__grid {
+      grid-template-columns: 1fr;
+      gap: 36px;
+    }
+
+    .pricing__card {
+      max-width: 400px;
+    }
+  }
+</style>
