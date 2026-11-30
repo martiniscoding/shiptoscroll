@@ -11,6 +11,7 @@ import CtaButtons from "./CtaButtons.astro";
 import WaitlistForm from "./WaitlistForm.astro";
 import Terminal from "./Terminal.astro";
 import Navbar from "./Navbar.astro";
+import BrandLogo from "./BrandLogo.astro";
 ---
 
 <section class="hero">
@@ -31,8 +32,9 @@ import Navbar from "./Navbar.astro";
     <h1 class="hero__title">Your feed can wait.<br />Ship first.</h1>
 
     <p class="hero__lede">
-      ShipToScroll keeps X, Instagram and YouTube locked on your Mac until you
-      push code. Every push earns you 30 minutes of guilt-free scrolling.
+      ShipToScroll keeps <BrandLogo name="x" />, <BrandLogo name="reddit" />{" "}
+      and <BrandLogo name="youtube" /> locked on your Mac until you push code.
+      Every push earns you 30 minutes of guilt-free scrolling.
     </p>
 
     {LAUNCHED ? <CtaButtons context="hero" class="hero__cta" /> : <WaitlistForm />}
