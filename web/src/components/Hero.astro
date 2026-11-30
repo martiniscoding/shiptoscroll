@@ -54,8 +54,10 @@ import BrandLogo from "./BrandLogo.astro";
     display: flex;
     flex-direction: column;
     justify-content: center;
-    min-height: 880px;
-    padding-block: 150px 64px;
+    /* Never taller than the window, so the terminal card is always above
+       the fold. On tall screens it stops growing at 880px. */
+    min-height: min(100svh, 880px);
+    padding-block: 112px 56px;
     overflow: hidden;
   }
 
@@ -108,7 +110,7 @@ import BrandLogo from "./BrandLogo.astro";
   /* Tablet: ease the crop right so the headline clears the tree. */
   @media (max-width: 1080px) {
     .hero {
-      min-height: 820px;
+      min-height: min(100svh, 820px);
     }
 
     .hero :global(.hero__bg) {
@@ -121,7 +123,7 @@ import BrandLogo from "./BrandLogo.astro";
      side instead; the lamb reappears further down the page. */
   @media (max-width: 820px) {
     .hero {
-      min-height: 760px;
+      min-height: min(100svh, 760px);
       padding-block: 128px 56px;
     }
 
