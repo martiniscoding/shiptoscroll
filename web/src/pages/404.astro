@@ -1,0 +1,63 @@
+---
+/** 404: the unimpressed lamb and a way back home. */
+import { Image } from "astro:assets";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import lambUnimpressed from "../assets/lamb-unimpressed.png";
+---
+
+<BaseLayout
+  title="Page not found — ShipToScroll"
+  description="That page isn't here."
+  noindex
+>
+  <main class="nf">
+    <div class="container nf__inner">
+      <Image
+        src={lambUnimpressed}
+        alt="The ShipToScroll lamb looking unimpressed."
+        width={150}
+        height={150}
+        densities={[1, 2]}
+        loading="eager"
+      />
+      <h1>This page can wait too.</h1>
+      <p class="nf__text">
+        That link doesn't go anywhere. The rest of the site is still here.
+      </p>
+      <a class="btn btn--primary nf__cta" href="/">Back to home</a>
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  .nf {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding-block: 64px;
+  }
+
+  .nf__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .nf__inner h1 {
+    margin-top: 16px;
+    font-size: clamp(2.5rem, 6vw, 4rem);
+  }
+
+  .nf__text {
+    margin-top: 16px;
+    max-width: 38ch;
+    color: var(--muted);
+    font-size: 1.0625rem;
+  }
+
+  .nf__cta {
+    margin-top: 28px;
+  }
+</style>

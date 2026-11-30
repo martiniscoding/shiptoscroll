@@ -1,0 +1,41 @@
+---
+/** Refund policy. Every section is a bracketed placeholder to fill before launch. */
+import LegalLayout from "../layouts/LegalLayout.astro";
+import { CONTACT_EMAIL } from "../config";
+---
+
+<LegalLayout
+  title="Refunds — ShipToScroll"
+  heading="Refunds"
+  description="How refunds work for a ShipToScroll lifetime license."
+  current="/refunds"
+>
+  <p class="legal__intro">
+    [Write a one-sentence summary of the refund policy before launch.]
+  </p>
+
+  <h2>Try it first</h2>
+  <p>
+    [Explain that the 7-day free trial is the way to find out whether the app
+    suits you before paying.]
+  </p>
+
+  <h2>The refund window</h2>
+  <p>
+    [State the refund period, what qualifies and what does not. Check what Dodo
+    Payments requires as merchant of record before writing this.]
+  </p>
+
+  <h2>How to ask for one</h2>
+  <p>
+    [Explain what you need from the buyer: the email used at checkout and the
+    order reference, and how long a refund takes to arrive.]
+  </p>
+
+  <h2>Contact</h2>
+  <p>
+    To request a refund, email <a href={`mailto:${CONTACT_EMAIL}`}
+      >{CONTACT_EMAIL}</a
+    >.
+  </p>
+</LegalLayout>

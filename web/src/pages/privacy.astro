@@ -1,0 +1,42 @@
+---
+/** Privacy policy. Every section is a bracketed placeholder to fill before launch. */
+import LegalLayout from "../layouts/LegalLayout.astro";
+import { CONTACT_EMAIL } from "../config";
+---
+
+<LegalLayout
+  title="Privacy policy — ShipToScroll"
+  heading="Privacy policy"
+  description="How ShipToScroll handles your data. Your code, your browsing and your repos stay on your Mac."
+  current="/privacy"
+>
+  <p class="legal__intro">
+    The short version: ShipToScroll runs on your Mac. Your code, your browsing
+    and your repos never leave it.
+  </p>
+
+  <h2>What stays on your Mac</h2>
+  <p>
+    [Explain what the app reads locally: that a push happened in a watched
+    folder, the current tab's address in supported browsers, and your settings.]
+  </p>
+
+  <h2>What we receive</h2>
+  <p>
+    [Explain license activation, update checks and the waitlist email, and
+    nothing else.]
+  </p>
+
+  <h2>Payments</h2>
+  <p>
+    [Explain that Dodo Payments processes purchases as merchant of record and
+    link to their privacy policy.]
+  </p>
+
+  <h2>Contact</h2>
+  <p>
+    Questions about your data? Email <a href={`mailto:${CONTACT_EMAIL}`}
+      >{CONTACT_EMAIL}</a
+    >.
+  </p>
+</LegalLayout>

@@ -1,0 +1,200 @@
+---
+/**
+ * Shell for /privacy, /terms and /refunds: a small white navbar, a
+ * narrow article column and a plain navy footer.
+ */
+import { Image } from "astro:assets";
+import BaseLayout from "./BaseLayout.astro";
+import appIcon from "../assets/app-icon.png";
+
+interface Props {
+  title: string;
+  heading: string;
+  description: string;
+  /** Pathname of the current page, used to mark the active link. */
+  current: string;
+}
+
+const { title, heading, description, current } = Astro.props;
+
+const legalLinks = [
+  { href: "/privacy", label: "Privacy" },
+  { href: "/terms", label: "Terms" },
+  { href: "/refunds", label: "Refunds" },
+];
+---
+
+<BaseLayout title={title} description={description}>
+  <header class="legalnav">
+    <div class="container container--wide">
+      <div class="legalnav__bar">
+      <a class="legalnav__brand" href="/" aria-label="ShipToScroll home">
+        <Image
+          src={appIcon}
+          alt=""
+          width={30}
+          height={30}
+          densities={[1, 2]}
+          loading="eager"
+        />
+        <span>ShipToScroll</span>
+      </a>
+      <nav class="legalnav__links" aria-label="Legal">
+        {
+          legalLinks.map((link) => (
+            <a
+              href={link.href}
+              aria-current={link.href === current ? "page" : undefined}
+            >
+              {link.label}
+            </a>
+          ))
+        }
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="legal">
+    <article class="legal__article">
+      <h1>{heading}</h1>
+      <p class="legal__updated">Last updated [DATE]</p>
+      <slot />
+    </article>
+  </main>
+
+  <footer class="legalfoot">
+    <div class="container legalfoot__inner">
+      <p>&copy; 2026 ShipToScroll</p>
+      <a href="/">Back to home</a>
+    </div>
+  </footer>
+</BaseLayout>
+
+<style>
+  .legalnav {
+    padding-top: 16px;
+  }
+
+  .legalnav__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-nav);
+    padding: 12px 16px;
+  }
+
+  .legalnav__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--ink);
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .legalnav__brand :global(img) {
+    border-radius: 7px;
+  }
+
+  .legalnav__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px;
+  }
+
+  .legalnav__links a {
+    color: var(--muted);
+    font-size: 0.9375rem;
+    text-decoration: none;
+  }
+
+  .legalnav__links a:hover {
+    color: var(--ink);
+  }
+
+  .legalnav__links a[aria-current="page"] {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .legal {
+    padding-block: clamp(56px, 8vw, 88px);
+  }
+
+  .legal__article {
+    width: 100%;
+    max-width: 720px;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  .legal__article h1 {
+    font-size: clamp(2.6rem, 6vw, 3.75rem);
+  }
+
+  .legal__updated {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  .legal__article :global(h2) {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 1.0625rem;
+    letter-spacing: 0;
+    margin-top: 40px;
+  }
+
+  .legal__article :global(p) {
+    margin-top: 14px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  .legal__article :global(.legal__intro) {
+    margin-top: 30px;
+    color: var(--ink);
+    font-size: 1.0625rem;
+  }
+
+  .legal__article :global(ul) {
+    margin-top: 14px;
+    padding-left: 20px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  .legalfoot {
+    background: var(--footer);
+    color: #b7c5dc;
+    padding-block: 26px;
+    font-size: 0.875rem;
+  }
+
+  .legalfoot__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .legalfoot__inner p {
+    margin: 0;
+  }
+
+  .legalfoot a {
+    color: #fff;
+    text-decoration: none;
+  }
+
+  .legalfoot a:hover {
+    text-decoration: underline;
+  }
+</style>
