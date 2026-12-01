@@ -1,8 +1,10 @@
 ---
 /**
- * The lamb mascot with a speech bubble, cycling through its moods on its
- * own. Two line sets so the page's two lambs never say the same thing:
- * `block` nags about tabs, `how` narrates the fill-the-vault loop.
+ * The lamb mascot cycling through its moods on its own. Three sets so no
+ * two lambs on a page say the same thing: `block` nags about tabs, `how`
+ * narrates the fill-the-vault loop, and `quiet` drops the speech bubble
+ * and just changes expression — for the footer, /locked and /404, where
+ * there is no room for a line.
  *
  * The three paintings are stacked and cross-faded, so a mood change costs
  * no layout and never flashes an unloaded image. The cycle is an
@@ -14,15 +16,30 @@ import lambCalm from "../assets/lamb-calm.png";
 import lambCelebrating from "../assets/lamb-celebrating.png";
 import lambUnimpressed from "../assets/lamb-unimpressed.png";
 
+type Mood = "unimpressed" | "calm" | "celebrating";
+
 interface Props {
-  /** Which line set the lamb runs through. */
-  set?: "block" | "how";
+  /** Which set the lamb runs through. `quiet` has no speech bubble. */
+  set?: "block" | "how" | "quiet";
+  /** Mood to open on. The set is rotated to start there. */
+  start?: Mood;
   /** Rendered box for the lamb, in px. */
   size?: number;
+  /** Above the fold? Loads the frames eagerly instead of lazily. */
+  eager?: boolean;
+  /** Overrides the image role's label. */
+  label?: string;
   class?: string;
 }
 
-const { set = "block", size = 150, class: className } = Astro.props;
+const {
+  set = "block",
+  start,
+  size = 150,
+  eager = false,
+  label,
+  class: className,
+} = Astro.props;
 
 const art = [
   { mood: "unimpressed", src: lambUnimpressed },
@@ -36,26 +53,38 @@ const art = [
  * has to stand on its own.
  */
 const sets = {
-  // Beside "Lock whatever pulls you away": nags, softens, then one good push.
+  // Beside "Lock whatever pulls you away": nags, softens, then one good ship.
   block: [
-    { mood: "unimpressed", line: "x.com again? Push first.", hold: 3800 },
+    { mood: "unimpressed", line: "x.com again? Ship something first.", hold: 3800 },
     { mood: "unimpressed", line: "That's the sixth tab. I'm counting.", hold: 3600 },
     { mood: "calm", line: "Add any site. I'll keep it shut.", hold: 3600 },
-    { mood: "unimpressed", line: "Hacker News is not a commit.", hold: 3600 },
-    { mood: "celebrating", line: "Pushed! 15 minutes in the vault.", hold: 4400 },
+    { mood: "unimpressed", line: "Hacker News is not a feature.", hold: 3600 },
+    { mood: "celebrating", line: "Shipped! 15 minutes in the vault.", hold: 4400 },
     { mood: "calm", line: "The feed will still be there.", hold: 3800 },
   ],
   // Beside "How it works": walks through the loop the three steps describe.
   how: [
-    { mood: "celebrating", line: "Push, code or solve. Same vault.", hold: 4200 },
+    { mood: "celebrating", line: "Ship it or solve it. Same vault.", hold: 4200 },
     { mood: "calm", line: "Your code never leaves your Mac.", hold: 4000 },
-    { mood: "unimpressed", line: "Amending the same commit? Nice try.", hold: 4000 },
+    { mood: "unimpressed", line: "Shipping the same thing twice? Nice try.", hold: 4000 },
     { mood: "celebrating", line: "That's 15 more minutes. Go on.", hold: 4400 },
     { mood: "calm", line: "An hour of coding is 15 minutes.", hold: 4000 },
   ],
+  // No bubble, so this one is pure expression. Slower holds: a lamb that
+  // changes face with nothing to read is wallpaper, not a conversation.
+  quiet: [
+    { mood: "calm", line: "", hold: 5200 },
+    { mood: "celebrating", line: "", hold: 4600 },
+    { mood: "unimpressed", line: "", hold: 5000 },
+  ],
 } as const;
 
-const moods = sets[set];
+const showBubble = set !== "quiet";
+
+/* Rotate the set so it opens on `start`, keeping the loop order intact. */
+const base = sets[set];
+const from = start ? base.findIndex((m) => m.mood === start) : 0;
+const moods = from > 0 ? [...base.slice(from), ...base.slice(0, from)] : base;
 ---
 
 <div
@@ -63,13 +92,13 @@ const moods = sets[set];
   data-mood={moods[0].mood}
   style={`--lamb-size: ${size}px`}
 >
-  <p class="moodlamb__bubble" data-bubble>{moods[0].line}</p>
+  {showBubble && <p class="moodlamb__bubble" data-bubble>{moods[0].line}</p>}
 
   <div
     class="moodlamb__art"
     data-art
     role="img"
-    aria-label="The ShipToScroll lamb, changing its mind about your tabs."
+    aria-label={label ?? "The ShipToScroll lamb, changing its mind about your tabs."}
   >
     {
       art.map(({ mood, src }) => (
@@ -81,7 +110,7 @@ const moods = sets[set];
           width={size}
           height={size}
           densities={[1, 2]}
-          loading="lazy"
+          loading={eager ? "eager" : "lazy"}
         />
       ))
     }
@@ -96,7 +125,7 @@ const moods = sets[set];
     const bubble = root.querySelector("[data-bubble]");
     const art = root.querySelector("[data-art]");
     const frames = root.querySelectorAll("[data-frame]");
-    if (!bubble || !art || !frames.length) return;
+    if (!art || !frames.length) return;
 
     // Reduced motion drops the bob and the cross-fade (the stylesheet does
     // that part) and slows the cycle down. It never stops it: the changing
@@ -113,7 +142,7 @@ const moods = sets[set];
       const { mood, line } = moods[index];
 
       root.dataset.mood = mood;
-      bubble.textContent = line;
+      if (bubble) bubble.textContent = line;
       frames.forEach((frame) => {
         frame.classList.toggle("is-on", frame.dataset.frame === mood);
       });

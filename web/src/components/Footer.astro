@@ -1,10 +1,9 @@
 ---
 /**
- * Navy footer: the calm lamb and a closing line, the mode-aware button,
+ * Navy footer: the lamb cycling through its moods beside a closing line,
  * then the copyright and legal links under a hairline divider.
  */
-import { Image } from "astro:assets";
-import lambCalm from "../assets/lamb-calm.png";
+import MoodLamb from "./MoodLamb.astro";
 import CtaButtons from "./CtaButtons.astro";
 import { CONTACT_EMAIL } from "../config";
 ---
@@ -13,13 +12,11 @@ import { CONTACT_EMAIL } from "../config";
   <div class="container">
     <div class="footer__top">
       <div class="footer__brand">
-        <Image
-          src={lambCalm}
-          alt="The ShipToScroll lamb, calm and content."
-          width={96}
-          height={96}
-          densities={[1, 2]}
-          loading="lazy"
+        <MoodLamb
+          set="quiet"
+          start="calm"
+          size={96}
+          label="The ShipToScroll lamb, changing its mind."
         />
         <h2>Your feed will still be there.</h2>
       </div>
@@ -104,7 +101,9 @@ import { CONTACT_EMAIL } from "../config";
       gap: 16px;
     }
 
-    .footer__brand :global(img) {
+    /* The lamb's frames are absolutely positioned inside its art box,
+       so the box is what resizes, not the images. */
+    .footer__brand :global(.moodlamb__art) {
       width: 72px;
       height: 72px;
     }

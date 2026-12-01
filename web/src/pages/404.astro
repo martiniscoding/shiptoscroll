@@ -1,8 +1,7 @@
 ---
-/** 404: the unimpressed lamb and a way back home. */
-import { Image } from "astro:assets";
+/** 404: the lamb cycling through its moods, and a way back home. */
 import BaseLayout from "../layouts/BaseLayout.astro";
-import lambUnimpressed from "../assets/lamb-unimpressed.png";
+import MoodLamb from "../components/MoodLamb.astro";
 ---
 
 <BaseLayout
@@ -12,13 +11,12 @@ import lambUnimpressed from "../assets/lamb-unimpressed.png";
 >
   <main class="nf">
     <div class="container nf__inner">
-      <Image
-        src={lambUnimpressed}
-        alt="The ShipToScroll lamb looking unimpressed."
-        width={150}
-        height={150}
-        densities={[1, 2]}
-        loading="eager"
+      <MoodLamb
+        set="quiet"
+        start="unimpressed"
+        size={150}
+        eager
+        label="The ShipToScroll lamb, changing its mind."
       />
       <h1>This page can wait too.</h1>
       <p class="nf__text">
