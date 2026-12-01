@@ -204,6 +204,25 @@ section[id] {
   color: var(--accent);
 }
 
+/* "Coming soon", worn by anything gated behind SOLVE_BONUS_LIVE. Sits
+   inline beside a heading or an amount, so it never takes its own line. */
+.badge-soon {
+  display: inline-flex;
+  align-items: center;
+  background: var(--sky-tint);
+  border-radius: var(--r-chip);
+  color: var(--accent);
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  padding: 5px 9px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
 /* ---------- Buttons ---------- */
 
 .btn {
