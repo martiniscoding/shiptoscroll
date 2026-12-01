@@ -230,13 +230,15 @@ const links = [
       gap: 8px;
     }
 
+    /* Six links have to share one row at 375px, so the gap and the type
+       both come down a step. Below that they wrap, which is still tidy. */
     .nav__links {
-      gap: 6px 12px;
+      gap: 6px 10px;
       padding-top: 10px;
     }
 
     .nav__links a {
-      font-size: 0.875rem;
+      font-size: 0.8125rem;
     }
 
     .nav :global(.nav__cta) .btn {
