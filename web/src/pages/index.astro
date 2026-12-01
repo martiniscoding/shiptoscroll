@@ -2,8 +2,11 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Navbar from "../components/Navbar.astro";
 import Hero from "../components/Hero.astro";
-import BlockList from "../components/BlockList.astro";
+import Why from "../components/Why.astro";
 import HowItWorks from "../components/HowItWorks.astro";
+import Features from "../components/Features.astro";
+import BlockList from "../components/BlockList.astro";
+import Earn from "../components/Earn.astro";
 import Pricing from "../components/Pricing.astro";
 import Faq from "../components/Faq.astro";
 import WaitlistSection from "../components/WaitlistSection.astro";
@@ -38,7 +41,10 @@ const jsonLd = {
 
   <main>
     <Hero />
+    <Why />
+    <Features />
     <BlockList />
+    <Earn />
     <HowItWorks />
     <Pricing />
     <Faq />
