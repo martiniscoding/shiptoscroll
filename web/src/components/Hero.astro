@@ -1,14 +1,12 @@
 ---
 /**
- * Full-bleed hero: the lamb-by-the-lake painting with the headline, the
- * call to action for the current site mode, and the terminal card centred
- * in the open sky.
+ * Full-bleed hero: the lamb-by-the-lake painting with the headline and
+ * the call to action for the current site mode.
  */
 import { Picture } from "astro:assets";
 import heroImage from "../assets/hero.png";
 import { LAUNCHED } from "../config";
 import CtaButtons from "./CtaButtons.astro";
-import Terminal from "./Terminal.astro";
 import BrandLogo from "./BrandLogo.astro";
 ---
 
@@ -28,9 +26,10 @@ import BrandLogo from "./BrandLogo.astro";
     <h1 class="hero__title">Your feed can wait.<br />Ship first.</h1>
 
     <p class="hero__lede">
-      ShipToScroll keeps <BrandLogo name="x" />, <BrandLogo name="reddit" />{" "}
-      and <BrandLogo name="youtube" /> locked on your Mac until you push code.
-      Every push earns you 30 minutes of guilt-free scrolling.
+      ShipToScroll keeps <BrandLogo name="x" />, <BrandLogo name="youtube" />{" "}
+      and <BrandLogo name="instagram" /> locked on your Mac. Ship a feature or
+      solve a problem to fill your vault, then scroll <span
+        class="hero__nowrap">guilt-free</span>.
     </p>
 
     <CtaButtons context="hero" class="hero__cta" />
@@ -44,8 +43,6 @@ import BrandLogo from "./BrandLogo.astro";
         </p>
       )
     }
-
-    <Terminal animate class="hero__terminal" />
   </div>
 </section>
 
@@ -56,8 +53,8 @@ import BrandLogo from "./BrandLogo.astro";
     display: flex;
     flex-direction: column;
     justify-content: center;
-    /* Never taller than the window, so the terminal card is always above
-       the fold. On tall screens it stops growing at 880px. */
+    /* Never taller than the window, so the call to action is always
+       above the fold. On tall screens it stops growing at 880px. */
     min-height: min(100svh, 880px);
     padding-block: 112px 56px;
     overflow: hidden;
@@ -85,14 +82,41 @@ import BrandLogo from "./BrandLogo.astro";
     color: var(--ink);
   }
 
+  /* The painting runs from bright cloud to pale lake right behind this
+     line, and the brand marks break it up further, so the lede carries
+     its own soft panel rather than relying on the art staying light.
+     Same white-surface idiom as the navbar pill and the terminal card
+     on /locked. */
   .hero__lede {
-    max-width: 46ch;
-    margin-top: 22px;
-    color: var(--ink-soft);
+    max-width: 52ch;
+    margin-top: 26px;
+    padding: 16px 26px;
+    border-radius: var(--r-card);
+    background: rgb(255 255 255 / 0.72);
+    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    box-shadow: 0 6px 28px rgb(19 35 63 / 0.09);
+    color: var(--ink);
     font-size: 1.0625rem;
     /* Roomy enough that the oversized brand marks don't push their own
        line taller than the rest of the paragraph. */
     line-height: 1.75;
+    /* Evens the three lines out, so the last one isn't a lone word. */
+    text-wrap: balance;
+  }
+
+  /* "guilt-free" would otherwise break at its hyphen and strand "free". */
+  .hero__nowrap {
+    white-space: nowrap;
+  }
+
+  /* Without backdrop-filter the panel has to carry the contrast itself. */
+  @supports not (
+    (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+  ) {
+    .hero__lede {
+      background: rgb(255 255 255 / 0.92);
+    }
   }
 
   .hero__inner :global(.hero__cta) {
@@ -103,10 +127,6 @@ import BrandLogo from "./BrandLogo.astro";
     margin-top: 14px;
     color: var(--ink-soft);
     font-size: 0.875rem;
-  }
-
-  .hero__inner :global(.hero__terminal) {
-    margin-top: 42px;
   }
 
   /* Tablet: ease the crop right so the headline clears the tree. */
