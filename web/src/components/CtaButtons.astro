@@ -9,9 +9,22 @@ import { LAUNCHED, BUY_URL } from "../config";
 interface Props {
   context: "nav" | "hero" | "pricing" | "footer";
   class?: string;
+  /** Pricing only: the checkout link for this tier. Defaults to BUY_URL. */
+  href?: string;
+  /** Pricing only: the post-launch button label. Defaults to "Buy for $6". */
+  label?: string;
 }
 
-const { context, class: className } = Astro.props;
+const {
+  context,
+  class: className,
+  href,
+  label,
+} = Astro.props;
+
+/** Post-launch, a pricing tier buys its own licence; otherwise the $6 one. */
+const buyHref = href ?? BUY_URL;
+const buyLabel = label ?? "Buy for $6";
 
 /** Pre-launch, every button simply sends people to the hero form. */
 const WAITLIST_ANCHOR = "#waitlist";
@@ -21,7 +34,7 @@ const WAITLIST_ANCHOR = "#waitlist";
   context === "nav" &&
     (LAUNCHED ? (
       <div class:list={["cta", className]}>
-        <a class="btn btn--secondary" href={BUY_URL}>Buy for $9</a>
+        <a class="btn btn--secondary" href={BUY_URL}>Buy for $6</a>
         <a class="btn btn--primary" href="/download">Download</a>
       </div>
     ) : (
@@ -49,7 +62,9 @@ const WAITLIST_ANCHOR = "#waitlist";
 {
   context === "pricing" &&
     (LAUNCHED ? (
-      <a class:list={["btn", "btn--primary", className]} href={BUY_URL}>Buy for $9</a>
+      <a class:list={["btn", "btn--primary", className]} href={buyHref}>
+        {buyLabel}
+      </a>
     ) : (
       <a class:list={["btn", "btn--primary", className]} href={WAITLIST_ANCHOR}>
         Join the waitlist

@@ -12,8 +12,9 @@ web/
   src/config.ts         LAUNCHED flag and every placeholder
   src/styles/global.css design tokens and shared primitives
   src/layouts/          BaseLayout (head, SEO), LegalLayout
-  src/components/       Navbar, Hero, WaitlistForm, Terminal, BlockList,
-                        HowItWorks, Pricing, Faq, Footer, CtaButtons
+  src/components/       Navbar, Hero, WaitlistForm, Terminal, Why,
+                        HowItWorks, Features, BlockList, Pricing, Faq,
+                        Footer, CtaButtons
   src/pages/            index, locked, privacy, terms, refunds, 404
 ```
 
@@ -36,8 +37,9 @@ npm run preview  # serve the built site, also on 3001
 Everything that needs a real value is a bracketed placeholder, so
 `grep -rn "\[" web/src/config.ts web/src/pages` finds all of it.
 
-1. **`web/src/config.ts`** — `WAITLIST_ENDPOINT`, `BUY_URL`,
-   `CONTACT_EMAIL`. `SITE_URL` is already `https://shiptoscroll.com`.
+1. **`web/src/config.ts`** — `WAITLIST_ENDPOINT`, `CONTACT_EMAIL`, and one
+   checkout link per pricing tier: `BUY_URL` (1 Mac), `BUY_URL_3` and
+   `BUY_URL_5`. `SITE_URL` is already `https://shiptoscroll.com`.
 2. **Legal pages** — `/privacy`, `/terms` and `/refunds` have the right
    shape but every section body is a placeholder, including the
    `Last updated [DATE]` line. Nothing in them is a real legal claim.
@@ -59,13 +61,13 @@ That changes, with no other edits:
 
 | Slot    | `false` (now)                   | `true`                                |
 | ------- | ------------------------------- | ------------------------------------- |
-| Navbar  | Join the waitlist               | Buy for $9 (secondary) + Download     |
+| Navbar  | Join the waitlist               | Buy for $6 (secondary) + Download     |
 | Hero    | email form + waitlist note      | Download for Mac + Watch the demo     |
-| Pricing | Join the waitlist               | Buy for $9 -> `BUY_URL`               |
+| Pricing | Join the waitlist on all 3 tiers | Buy for $6 / $10 / $15, one link per tier |
 | Footer  | Join the waitlist               | Download for Mac                      |
 
-`BUY_URL` must be set first, or the buy buttons will point at the
-placeholder. `/download` redirects to `/#pricing` until you repoint it in
+`BUY_URL`, `BUY_URL_3` and `BUY_URL_5` must be set first, or the buy
+buttons will point at the placeholders. `/download` redirects to `/#pricing` until you repoint it in
 `vercel.json` at the GitHub Releases `.dmg`.
 
 ## Deploying to Vercel
@@ -107,6 +109,13 @@ installed, and ships the raw screenshot when it isn't.
 - Fonts are self-hosted through Fontsource (latin-400 subsets only):
   Instrument Serif for headings, JetBrains Mono for code. Body text uses
   the system stack.
+- The page alternates sky and white bands down its length: Why (sky),
+  How it works (white), Features (sky), What you can block (white),
+  Pricing (sky), then the FAQ and waitlist close it out in white. Adding a
+  section means checking the one after it still alternates.
+- The feature mockups — the menu bar item and the blocked tab — are plain
+  CSS in `Features.astro`, not screenshots. Nothing to re-shoot when the
+  app's UI moves.
 - The hero crop shifts toward the lake below 820px. The painting is
   2.3:1, so on a phone no crop keeps the lamb without putting him
   directly under the headline.
