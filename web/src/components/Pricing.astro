@@ -1,111 +1,276 @@
 ---
 /**
- * Pricing: the pitch on the left, the lifetime licence card on the right.
- * The card's button follows the LAUNCHED flag.
+ * Pricing: three one-time licences, told apart only by how many Macs
+ * they activate on. Every tier carries the same feature list, so the
+ * choice is about machines and nothing else.
+ *
+ * Each card's button still comes from CtaButtons, so the LAUNCHED flag
+ * keeps deciding between "Join the waitlist" and a real checkout link.
  */
 import CtaButtons from "./CtaButtons.astro";
+import { LAUNCHED, BUY_URL, BUY_URL_3, BUY_URL_5 } from "../config";
 
+const tiers = [
+  {
+    name: "1 Mac",
+    blurb: "The one you code on.",
+    price: 9,
+    was: 15,
+    inr: "₹399",
+    href: BUY_URL,
+    macs: "Activate on 1 Mac",
+    featured: false,
+    badge: null,
+  },
+  {
+    name: "3 Macs",
+    blurb: "Laptop, desktop, and the one at the office.",
+    price: 19,
+    was: 29,
+    inr: "₹799",
+    href: BUY_URL_3,
+    macs: "Activate on 3 Macs",
+    featured: true,
+    badge: "Best value",
+  },
+  {
+    name: "5 Macs",
+    blurb: "A small team, or a lot of machines.",
+    price: 29,
+    was: 45,
+    inr: "₹1,299",
+    href: BUY_URL_5,
+    macs: "Activate on 5 Macs",
+    featured: false,
+    badge: null,
+  },
+];
+
+/** Shared by every tier — the licences differ only in the Macs line. */
 const included = [
   "One-time payment",
+  "Pushes, coding time and problem solving all count",
   "Works with private and work repos",
   "Everything stays on your Mac",
+];
+
+const trust = [
+  "7-day free trial",
+  "Refund within 7 days, just email us",
+  "macOS 14 or later, Apple Silicon",
 ];
 ---
 
 <section class="pricing section" id="pricing">
-  <div class="container pricing__grid">
-    <div class="pricing__intro">
+  <div class="container">
+    <div class="pricing__head">
+      <p class="eyebrow">Pricing</p>
       <h2>Pay once. Keep it.</h2>
       <p class="lede">
-        No subscription. Try it free for 7 days, then buy a license if it keeps
-        you shipping.
+        No subscription, no seats, no renewal email in eleven months. Buy the
+        licence once and it stays yours.
       </p>
     </div>
 
-    <div class="card pricing__card">
-      <h3>Lifetime license</h3>
+    <div class="pricing__grid">
+      {
+        tiers.map((tier) => (
+          <div
+            class:list={[
+              "card",
+              "pricing__card",
+              tier.featured && "pricing__card--featured",
+            ]}
+          >
+            {tier.badge && <p class="pricing__badge">{tier.badge}</p>}
 
-      <p class="pricing__price">
-        <span class="pricing__now">$9</span>
-        <s class="pricing__was">$15</s>
-      </p>
+            <h3 class="pricing__name">{tier.name}</h3>
+            <p class="pricing__blurb">{tier.blurb}</p>
 
-      <p class="pricing__terms">
-        Launch price for the first 100 buyers. ₹399 in India.
-      </p>
+            <p class="pricing__price">
+              <span class="pricing__now">${tier.price}</span>
+              <s class="pricing__was">${tier.was}</s>
+            </p>
 
-      <ul class="pricing__list">
-        {
-          included.map((item) => (
-            <li>
-              <svg
-                class="pricing__check"
-                viewBox="0 0 16 16"
-                width="16"
-                height="16"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <path
-                  d="M3 8.5l3.2 3.2L13 5"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
-              <span>{item}</span>
-            </li>
-          ))
-        }
-      </ul>
+            <p class="pricing__terms">
+              one-time &middot; lifetime licence &middot; {tier.inr} in India
+            </p>
 
-      <CtaButtons context="pricing" class="pricing__cta" />
+            <ul class="pricing__list">
+              {[tier.macs, ...included].map((item) => (
+                <li>
+                  <svg
+                    class="pricing__check"
+                    viewBox="0 0 16 16"
+                    width="16"
+                    height="16"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path
+                      d="M3 8.5l3.2 3.2L13 5"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+
+            <div class="pricing__foot">
+              <CtaButtons
+                context="pricing"
+                class="pricing__cta"
+                href={tier.href}
+                label={`Buy for $${tier.price}`}
+              />
+
+              <p class="pricing__trial">
+                {LAUNCHED
+                  ? `Or try it free for 7 days, then $${tier.price} once.`
+                  : "Everyone on the list gets the launch price."}
+              </p>
+            </div>
+          </div>
+        ))
+      }
     </div>
+
+    <ul class="pricing__trust">
+      {
+        trust.map((item) => (
+          <li>
+            <svg
+              class="pricing__check"
+              viewBox="0 0 16 16"
+              width="15"
+              height="15"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="M3 8.5l3.2 3.2L13 5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span>{item}</span>
+          </li>
+        ))
+      }
+    </ul>
+
+    <p class="pricing__note">
+      Launch pricing for the first 100 buyers. The licence is yours, not a
+      rental: if ShipToScroll stops being worth it, you simply stop opening it.
+    </p>
   </div>
 </section>
 
 <style>
-  .pricing__grid {
-    display: grid;
-    grid-template-columns: 1fr minmax(320px, 400px);
-    align-items: center;
-    gap: 56px;
+  .pricing__head {
+    max-width: 620px;
+    margin-bottom: 48px;
   }
 
-  .pricing__intro .lede {
+  .pricing__head .lede {
     margin-top: 16px;
-    max-width: 42ch;
+    max-width: 46ch;
+  }
+
+  .eyebrow {
+    color: var(--accent);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  /* ---------- Tiers ---------- */
+
+  .pricing__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-items: stretch;
+    gap: 20px;
   }
 
   .pricing__card {
-    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    padding: 28px 26px;
+  }
+
+  .pricing__card--featured {
+    border-color: var(--accent);
+    box-shadow: 0 10px 30px rgb(19 35 63 / 0.07);
+  }
+
+  .pricing__badge {
+    position: absolute;
+    top: 0;
+    right: 26px;
+    transform: translateY(-50%);
+    background: var(--accent);
+    border-radius: var(--r-chip);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    padding: 7px 12px;
+    text-transform: uppercase;
+  }
+
+  .pricing__name {
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+
+  /* Two lines reserved, so a tier whose blurb wraps does not push its
+     price out of line with the others. */
+  .pricing__blurb {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    min-height: 3.2em;
   }
 
   .pricing__price {
     display: flex;
     align-items: baseline;
     gap: 10px;
-    margin-top: 14px;
+    margin-top: 10px;
   }
 
   .pricing__now {
     font-family: var(--font-serif);
-    font-size: 3.5rem;
+    font-size: 3.25rem;
     line-height: 1;
     letter-spacing: -0.02em;
   }
 
   .pricing__was {
     color: var(--muted);
-    font-size: 1.125rem;
+    font-size: 1.0625rem;
   }
 
   .pricing__terms {
-    margin-top: 10px;
+    margin-top: 8px;
     color: var(--muted);
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
   }
 
   .pricing__list {
@@ -118,29 +283,104 @@ const included = [
 
   .pricing__list li {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 10px;
     font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .pricing__list li:first-child {
+    font-weight: 600;
   }
 
   .pricing__check {
     color: var(--accent);
     flex-shrink: 0;
+    margin-top: 4px;
+  }
+
+  /* Pinned to the bottom so the buttons line up across tiers. */
+  .pricing__foot {
+    margin-top: auto;
+    padding-top: 26px;
   }
 
   .pricing__card :global(.pricing__cta) {
     width: 100%;
-    margin-top: 26px;
   }
 
-  @media (max-width: 900px) {
+  .pricing__trial {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 0.8125rem;
+    text-align: center;
+  }
+
+  /* ---------- Trust row ---------- */
+
+  .pricing__trust {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px 28px;
+    list-style: none;
+    margin: 36px 0 0;
+    padding: 0;
+  }
+
+  .pricing__trust li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  .pricing__trust .pricing__check {
+    margin-top: 0;
+  }
+
+  .pricing__note {
+    margin: 18px auto 0;
+    max-width: 62ch;
+    color: var(--muted);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    text-align: center;
+  }
+
+  /* ---------- Responsive ---------- */
+
+  @media (max-width: 980px) {
     .pricing__grid {
       grid-template-columns: 1fr;
-      gap: 36px;
+      gap: 28px;
+      max-width: 440px;
     }
 
-    .pricing__card {
-      max-width: 400px;
+    .pricing__blurb {
+      min-height: 0;
+    }
+
+    .pricing__badge {
+      right: auto;
+      left: 26px;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .pricing__head {
+      margin-bottom: 36px;
+    }
+
+    .pricing__trust {
+      justify-content: flex-start;
+      gap: 10px 20px;
+    }
+
+    .pricing__note {
+      text-align: left;
+      margin-inline: 0;
     }
   }
 </style>

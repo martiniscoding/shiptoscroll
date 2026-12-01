@@ -2,11 +2,20 @@
 /**
  * FAQ: a white band with a two-column auto-fit grid of plain
  * question-and-answer pairs. No accordions, nothing to click.
+ *
+ * An item with `soon: true` is about the solve bonus, so it wears the
+ * "Coming soon" badge until SOLVE_BONUS_LIVE is flipped.
  */
+import { SOLVE_BONUS_LIVE } from "../config";
+
 const faqs = [
   {
     q: "Does my code leave my Mac?",
     a: "No. ShipToScroll only notices that a push happened in the folders you choose. It never reads, uploads or stores your code.",
+  },
+  {
+    q: "How does it know I'm coding?",
+    a: "It checks which app is in front and whether you've typed or moved the mouse in the last minute. It never logs keystrokes, reads your screen or looks at your code.",
   },
   {
     q: "Do private and work repos count?",
@@ -21,8 +30,21 @@ const faqs = [
     a: "You get 3 emergency passes every month. The lamb will judge you a little.",
   },
   {
+    q: "Can I just leave LeetCode open to earn time?",
+    a: "No. Time only counts when the problem page is the tab in front and you're actually active. Background tabs earn nothing.",
+  },
+  {
+    q: "Does the solve bonus need my LeetCode password?",
+    a: "Never. It only checks your public profile for newly solved problems.",
+    soon: true,
+  },
+  {
+    q: "When does my vault reset?",
+    a: "At the time you choose, 4 AM by default. Up to 30 unused minutes carry over to the next day.",
+  },
+  {
     q: "I don't code every day. Is it for me?",
-    a: "Unused minutes stay saved, and emergency passes cover the odd off day. Focus-session unlocks are coming next.",
+    a: "Yes. Coding time and problem solving fill your vault too, so debugging days and LeetCode practice count, not just pushes. Unused minutes carry over, and emergency passes cover the odd off day.",
   },
   {
     q: "What do I need?",
@@ -39,7 +61,12 @@ const faqs = [
       {
         faqs.map((item) => (
           <div class="faq__item">
-            <h3>{item.q}</h3>
+            <h3>
+              {item.q}
+              {item.soon && !SOLVE_BONUS_LIVE && (
+                <span class="badge-soon">Coming soon</span>
+              )}
+            </h3>
             <p>{item.a}</p>
           </div>
         ))
@@ -59,8 +86,14 @@ const faqs = [
     gap: 36px 40px;
   }
 
+  /* The badge sits inline after the question and wraps with it rather
+     than taking a line of its own. */
   .faq__item h3 {
     margin-bottom: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
   }
 
   .faq__item p {
