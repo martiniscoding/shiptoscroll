@@ -61,6 +61,11 @@ html {
 
 body {
   margin: 0;
+  /* The lamb follows the pointer across the whole site. Both files are
+     32x32 PNGs in public/; the hotspot sits on his nose, and the keyword
+     after the comma is the fallback wherever a custom cursor is refused
+     (and on touch, where there is no cursor at all). */
+  cursor: url("/cursor-lamb.png") 16 14, auto;
   background: var(--sky);
   color: var(--ink);
   font-family: var(--font-sans);
@@ -239,7 +244,9 @@ section[id] {
   font-weight: 600;
   line-height: 1;
   padding: 13px 20px;
-  cursor: pointer;
+  /* Anything clickable gets the celebrating lamb, so the hover
+     affordance the pointer used to give isn't lost. */
+  cursor: url("/cursor-lamb-active.png") 16 14, pointer;
   text-decoration: none;
   transition: background-color 0.15s ease, border-color 0.15s ease,
     color 0.15s ease;
@@ -284,6 +291,31 @@ section[id] {
 .btn[disabled] {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+/* Links, summaries and anything else clickable, same as the buttons. */
+a,
+summary,
+label,
+button,
+[role="button"] {
+  cursor: url("/cursor-lamb-active.png") 16 14, pointer;
+}
+
+/* Typing is the one place the lamb gets out of the way. */
+input,
+textarea,
+select {
+  cursor: auto;
+}
+
+/* Held mouse button: the lamb celebrates wherever the pointer is, not
+   just over links and buttons. The class is put on <html> by the script
+   in BaseLayout, and !important is the point -- it has to beat every
+   cursor rule above for as long as the button is down. */
+html.is-pressing,
+html.is-pressing *:not(input):not(textarea):not(select) {
+  cursor: url("/cursor-lamb-active.png") 16 14, auto !important;
 }
 
 /* ---------- Terminal card ---------- */

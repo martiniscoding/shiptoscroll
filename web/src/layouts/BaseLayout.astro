@@ -59,5 +59,31 @@ const ogImage = new URL("/og.png", SITE_URL).href;
   </head>
   <body class={bodyClass}>
     <slot />
+
+    <script is:inline>
+      /* While a mouse button is down, the whole page swaps to the
+         celebrating lamb cursor. Mouse only: a tap has no cursor to
+         change, and a pen or touch press would just flicker the class. */
+      (() => {
+        const root = document.documentElement;
+        const PRESSED = "is-pressing";
+
+        addEventListener(
+          "pointerdown",
+          (e) => {
+            if (e.pointerType === "mouse") root.classList.add(PRESSED);
+          },
+          { passive: true },
+        );
+
+        const release = () => root.classList.remove(PRESSED);
+
+        /* pointerup alone leaks the class when the release happens off
+           the window or the tab loses focus mid-drag. */
+        for (const type of ["pointerup", "pointercancel", "blur", "dragend"]) {
+          addEventListener(type, release, { passive: true });
+        }
+      })();
+    </script>
   </body>
 </html>
