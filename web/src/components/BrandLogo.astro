@@ -1,19 +1,24 @@
 ---
 /**
  * Brand marks used inline in the hero sentence, in each service's own
- * colours: X black, Reddit orange, YouTube red.
+ * colours: X black, YouTube red, Instagram gradient, Reddit orange.
  *
  * Each one carries an aria-label, so a screen reader still reads the
- * sentence as "keeps X, Reddit and YouTube locked".
+ * sentence as "keeps X, YouTube and Instagram locked".
  */
 interface Props {
-  name: "x" | "reddit" | "youtube";
+  name: "x" | "reddit" | "youtube" | "instagram";
   class?: string;
 }
 
 const { name, class: className } = Astro.props;
 
-const labels = { x: "X", reddit: "Reddit", youtube: "YouTube" } as const;
+const labels = {
+  x: "X",
+  reddit: "Reddit",
+  youtube: "YouTube",
+  instagram: "Instagram",
+} as const;
 const label = labels[name];
 
 const REDDIT = "#FF4500";
@@ -85,6 +90,47 @@ const REDDIT = "#FF4500";
   )
 }
 
+{
+  name === "instagram" && (
+    <svg
+      class:list={["brandlogo", "brandlogo--ig", className]}
+      viewBox="0 0 32 32"
+      role="img"
+      aria-label={label}
+    >
+      <defs>
+        <radialGradient id="brandlogo-ig" cx="28%" cy="104%" r="130%">
+          <stop offset="0%" stop-color="#FFDD55" />
+          <stop offset="26%" stop-color="#FF7D3F" />
+          <stop offset="52%" stop-color="#F0366F" />
+          <stop offset="76%" stop-color="#C32AA3" />
+          <stop offset="100%" stop-color="#5B51D8" />
+        </radialGradient>
+      </defs>
+      <rect width="32" height="32" rx="9" fill="url(#brandlogo-ig)" />
+      <rect
+        x="7.4"
+        y="7.4"
+        width="17.2"
+        height="17.2"
+        rx="5.4"
+        fill="none"
+        stroke="#FFFFFF"
+        stroke-width="2.1"
+      />
+      <circle
+        cx="16"
+        cy="16"
+        r="4.3"
+        fill="none"
+        stroke="#FFFFFF"
+        stroke-width="2.1"
+      />
+      <circle cx="21.6" cy="10.4" r="1.35" fill="#FFFFFF" />
+    </svg>
+  )
+}
+
 <style>
   .brandlogo {
     display: inline-block;
@@ -109,6 +155,13 @@ const REDDIT = "#FF4500";
     height: 1.32em;
     vertical-align: -0.34em;
     animation-delay: -3.4s;
+  }
+
+  .brandlogo--ig {
+    height: 1.46em;
+    vertical-align: -0.4em;
+    animation-delay: -1.9s;
+    animation-duration: 5.6s;
   }
 
   .brandlogo--reddit {

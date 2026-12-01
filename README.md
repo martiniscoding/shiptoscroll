@@ -13,7 +13,7 @@ web/
   src/styles/global.css design tokens and shared primitives
   src/layouts/          BaseLayout (head, SEO), LegalLayout
   src/components/       Navbar, Hero, WaitlistForm, Terminal, Why,
-                        HowItWorks, Features, BlockList, Pricing, Faq,
+                        HowItWorks, BlockList, Pricing, Faq,
                         Footer, CtaButtons
   src/pages/            index, locked, privacy, terms, refunds, 404
 ```
@@ -110,12 +110,9 @@ installed, and ships the raw screenshot when it isn't.
   Instrument Serif for headings, JetBrains Mono for code. Body text uses
   the system stack.
 - The page alternates sky and white bands down its length: Why (sky),
-  How it works (white), Features (sky), What you can block (white),
+  What you can block (white), Earn (sky), How it works (white), Vault and
   Pricing (sky), then the FAQ and waitlist close it out in white. Adding a
   section means checking the one after it still alternates.
-- The feature mockups — the menu bar item and the blocked tab — are plain
-  CSS in `Features.astro`, not screenshots. Nothing to re-shoot when the
-  app's UI moves.
 - The hero crop shifts toward the lake below 820px. The painting is
   2.3:1, so on a phone no crop keeps the lamb without putting him
   directly under the headline.

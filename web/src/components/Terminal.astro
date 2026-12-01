@@ -1,6 +1,6 @@
 ---
 /**
- * The small terminal card showing a push filling the vault.
+ * The small terminal card showing a shipped feature filling the vault.
  * With `animate`, the command types itself out once and the result line
  * fades in after it. The final state is in the HTML, so it is correct
  * without JavaScript and for anyone who prefers reduced motion.
@@ -11,7 +11,7 @@ interface Props {
 }
 
 const { animate = false, class: className } = Astro.props;
-const command = "git push origin main";
+const command = 'git commit -m "feat: dark mode"';
 ---
 
 <div class:list={["terminal", className]} data-animate={animate ? "" : undefined}>

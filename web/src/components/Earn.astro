@@ -11,10 +11,10 @@ import { SOLVE_BONUS_LIVE } from "../config";
 
 const ways = [
   {
-    icon: "push",
-    title: "Push code",
-    amount: "+15 min per push",
-    body: "Every git push to a repo you choose. Private and work repos count.",
+    icon: "ship",
+    title: "Ship features",
+    amount: "+15 min per feature",
+    body: "Every feature you ship from a repo you choose. Private and work repos count.",
     soon: false,
   },
   {
@@ -26,9 +26,9 @@ const ways = [
   },
   {
     icon: "solve",
-    title: "Solve problems",
+    title: "Solve DSA problems",
     amount: "Time counts, +15 min per solve",
-    body: "Practise on LeetCode, HackerRank or Codeforces. Each new solved problem adds a bonus.",
+    body: "Practise on LeetCode, HackerRank or Codeforces. Each new solved DSA problem adds a bonus.",
     soon: true,
   },
 ];
@@ -50,8 +50,8 @@ const ways = [
         ways.map((way) => (
           <div class="card earn__card">
             <span class="earn__icon">
-              {way.icon === "push" && (
-                /* An arrow leaving a branch: the push. */
+              {way.icon === "ship" && (
+                /* An arrow leaving a branch: a feature going out. */
                 <svg
                   viewBox="0 0 24 24"
                   width="24"

@@ -27,7 +27,7 @@ export const SITE_URL = "https://shiptoscroll.com";
 /** Default document title and description, overridable per page. */
 export const DEFAULT_TITLE = "ShipToScroll: Your feed can wait. Ship first.";
 export const DEFAULT_DESCRIPTION =
-  "A calm Mac app for developers that keeps X, YouTube and Reddit locked until you've done real work. Pushes, coding time and solved problems fill your vault.";
+  "A calm Mac app for developers. Lock X, YouTube, Reddit or any app you choose until you've done real work. Ship features or solve DSA problems to fill your vault.";
 
 /**
  * The solve bonus (+15 minutes for each newly solved LeetCode or

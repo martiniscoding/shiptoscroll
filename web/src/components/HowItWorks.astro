@@ -1,38 +1,126 @@
 ---
 /**
- * "How it works": a white band holding the three steps, numbered in
- * large serif accent figures, with the lamb narrating the loop from the
- * header.
+ * "How it works": the first thing under the hero. Four steps side by
+ * side, each card led by the marks it is actually about — the feeds you
+ * lock, the tools you work in, the vault art, then those same feeds
+ * unlocked.
  */
-import MoodLamb from "./MoodLamb.astro";
+import { Image } from "astro:assets";
+import BrandLogo from "./BrandLogo.astro";
+import ToolLogo from "./ToolLogo.astro";
+import vaultArt from "../assets/vault-lamb.png";
 ---
 
 <section class="how band section" id="how">
   <div class="container">
     <div class="how__head">
-      <h2>How it works</h2>
-      <MoodLamb set="how" class="how__lamb" size={170} />
+      <p class="eyebrow">How it works</p>
+      <h2>Four steps, then it runs itself.</h2>
+      <p class="lede">
+        Set it up once. After that the loop is the whole product: real work
+        buys scroll time, and nothing else does.
+      </p>
     </div>
 
     <ol class="how__steps">
-      <li class="how__step">
+      <li class="card how__step">
+        <div class="how__art">
+          <div class="how__icons how__icons--locked">
+            <span class="how__icon"><BrandLogo name="x" /></span>
+            <span class="how__icon"><BrandLogo name="youtube" /></span>
+            <span class="how__icon"><BrandLogo name="instagram" /></span>
+            <span class="how__icon"><BrandLogo name="reddit" /></span>
+            <span class="how__icon"><ToolLogo name="netflix" /></span>
+            <span class="how__icon"><ToolLogo name="discord" /></span>
+          </div>
+          <span class="how__badge how__badge--lock" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <rect x="4.5" y="10.5" width="15" height="10" rx="2.6" fill="currentColor" />
+              <path
+                d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"
+                stroke="currentColor"
+                stroke-width="2.1"
+                stroke-linecap="round"
+              />
+            </svg>
+          </span>
+        </div>
         <span class="how__num" aria-hidden="true">1</span>
-        <h3>Pick your distractions</h3>
-        <p>Choose the sites and apps that eat your day. They lock right away.</p>
+        <h3>Lock what pulls you away</h3>
+        <p>
+          Pick the feeds that eat your day — X, YouTube, Instagram, Reddit,
+          Netflix, Discord or any site you add. They lock the moment you add
+          them.
+        </p>
       </li>
-      <li class="how__step">
+
+      <li class="card how__step">
+        <div class="how__art">
+          <div class="how__icons">
+            <span class="how__icon"><ToolLogo name="vscode" /></span>
+            <span class="how__icon"><ToolLogo name="cursor" /></span>
+            <span class="how__icon"><ToolLogo name="claude" /></span>
+            <span class="how__icon"><ToolLogo name="leetcode" /></span>
+            <span class="how__icon"><ToolLogo name="codeforces" /></span>
+            <span class="how__icon"><ToolLogo name="github" /></span>
+          </div>
+        </div>
         <span class="how__num" aria-hidden="true">2</span>
         <h3>Do real work</h3>
         <p>
-          Push code, write code or solve problems. Your vault fills as you go.
+          Ship a feature in VS Code or Cursor, put in focused coding time, or
+          solve a problem on LeetCode or Codeforces. It all counts, and your
+          code is never read or uploaded.
         </p>
       </li>
-      <li class="how__step">
+
+      <li class="card how__step">
+        <div class="how__art how__art--image">
+          <Image
+            class="how__vault"
+            src={vaultArt}
+            widths={[320, 640]}
+            sizes="(max-width: 720px) 90vw, 300px"
+            alt="The lamb holding up a clock beside an open vault full of time coins."
+            loading="lazy"
+          />
+        </div>
         <span class="how__num" aria-hidden="true">3</span>
+        <h3>Fill your vault</h3>
+        <p>
+          Every piece of real work pays minutes into the vault. Up to 30
+          unused minutes roll into tomorrow, so a good day still counts the
+          morning after.
+        </p>
+      </li>
+
+      <li class="card how__step">
+        <div class="how__art">
+          <div class="how__icons">
+            <span class="how__icon"><BrandLogo name="x" /></span>
+            <span class="how__icon"><BrandLogo name="youtube" /></span>
+            <span class="how__icon"><BrandLogo name="instagram" /></span>
+            <span class="how__icon"><BrandLogo name="reddit" /></span>
+            <span class="how__icon"><ToolLogo name="twitch" /></span>
+            <span class="how__icon"><ToolLogo name="netflix" /></span>
+          </div>
+          <span class="how__badge how__badge--open" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="m5 12.5 4.6 4.5L19 7.8"
+                stroke="currentColor"
+                stroke-width="2.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+        </div>
+        <span class="how__num" aria-hidden="true">4</span>
         <h3>Scroll guilt-free</h3>
         <p>
-          Spend your vault on X, YouTube or anything you locked. When it's
-          empty, everything locks again.
+          Spend the vault on anything you locked, with nothing to argue with.
+          When it runs out, everything locks again and the loop starts over.
         </p>
       </li>
     </ol>
@@ -41,29 +129,132 @@ import MoodLamb from "./MoodLamb.astro";
 
 <style>
   .how__head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 32px;
-    margin-bottom: 56px;
+    max-width: 660px;
+    margin-bottom: 52px;
+  }
+
+  .how__head h2 {
+    margin-top: 10px;
+  }
+
+  .how__head .lede {
+    margin-top: 16px;
   }
 
   .how__steps {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 40px 36px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
     list-style: none;
     margin: 0;
     padding: 0;
   }
 
-  .how__num {
+  .how__step {
+    display: flex;
+    flex-direction: column;
+    padding: 20px 20px 24px;
+  }
+
+  /* ---------- The art strip at the top of each card ---------- */
+
+  .how__art {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 104px;
+    border-radius: 12px;
+    background: var(--sky-tint);
+    margin-bottom: 20px;
+    padding: 10px 12px;
+    overflow: hidden;
+  }
+
+  .how__art--image {
+    background: #0b1424;
+    padding: 0;
+  }
+
+  .how__vault {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
     display: block;
+  }
+
+  .how__icons {
+    display: grid;
+    grid-template-columns: repeat(3, 34px);
+    gap: 10px 12px;
+    justify-content: center;
+  }
+
+  .how__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+  }
+
+  /* BrandLogo sizes itself in em for the hero sentence; in these tiles
+     every mark is set to the same box instead. */
+  .how__icon :global(.brandlogo) {
+    height: 30px;
+    width: auto;
+    margin-inline: 0;
+    vertical-align: baseline;
+  }
+
+  /* The locked step keeps its colour — only a touch softer than the
+     unlocked one, so the lock badge carries the difference. */
+  .how__icons--locked {
+    opacity: 0.92;
+  }
+
+  .how__badge {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: 0 2px 6px rgb(19 35 63 / 0.18);
+  }
+
+  .how__badge svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .how__badge--lock {
+    color: var(--muted);
+  }
+
+  .how__badge--open {
+    color: #1d9a5f;
+  }
+
+  /* ---------- Text ---------- */
+
+  .how__num {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
     font-family: var(--font-serif);
-    font-size: 2.75rem;
+    font-size: 1rem;
     line-height: 1;
-    color: var(--accent);
-    margin-bottom: 18px;
+    margin-bottom: 12px;
   }
 
   .how__step h3 {
@@ -74,31 +265,26 @@ import MoodLamb from "./MoodLamb.astro";
     color: var(--muted);
     font-size: 0.9375rem;
     line-height: 1.65;
+    margin: 0;
   }
 
-  @media (max-width: 900px) {
-    .how__head {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 24px;
-    }
-
-    .how__head :global(.how__lamb) {
-      align-self: flex-end;
+  @media (max-width: 1100px) {
+    .how__steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
-  @media (max-width: 720px) {
+  @media (max-width: 560px) {
     .how__head {
-      margin-bottom: 40px;
+      margin-bottom: 36px;
     }
 
     .how__steps {
-      gap: 32px;
+      grid-template-columns: minmax(0, 1fr);
     }
 
-    .how__num {
-      margin-bottom: 10px;
+    .how__art {
+      height: 96px;
     }
   }
 </style>

@@ -11,12 +11,12 @@ const rows = [
   {
     aspect: "Getting back in",
     plain: "Wait out the timer, or quit the app and lose the streak.",
-    ours: "Ship a feature or solve a problem. Your vault opens the feed.",
+    ours: "Ship a feature or solve a DSA problem. Your vault opens the feed.",
   },
   {
     aspect: "What it rewards",
     plain: "Nothing. The clock runs whether you work or not.",
-    ours: "Real work. Features shipped, coding time, problems solved.",
+    ours: "Real work. Features shipped, coding time, DSA problems solved.",
   },
   {
     aspect: "Leftover time",
@@ -182,19 +182,31 @@ const rows = [
     width: 39%;
   }
 
-  /* The winning column gets its own tint, running the height of the card. */
+  /* The winning column gets its own tint, running the height of the card,
+     boxed in gold so our side of the table reads as the answer. With
+     border-collapse the box is drawn cell by cell: sides on every cell,
+     a cap on the header and on the last row. */
   .why__table .why__ours {
     background: var(--sky-tint);
     color: var(--ink-soft);
+    border-left: 1.5px solid var(--gold);
+    border-right: 1.5px solid var(--gold);
   }
 
   .why__table thead .why__ours {
     color: var(--accent);
+    border-top: 1.5px solid var(--gold);
     border-radius: var(--r-card-sm) var(--r-card-sm) 0 0;
   }
 
   .why__table tbody tr:last-child .why__ours {
+    border-bottom: 1.5px solid var(--gold);
     border-radius: 0 0 var(--r-card-sm) var(--r-card-sm);
+  }
+
+  /* Row dividers stop being grey where they cross the gold column. */
+  .why__table tbody tr .why__ours {
+    border-top: 1px solid var(--gold-soft);
   }
 
   .why__ours-inner {
@@ -268,6 +280,7 @@ const rows = [
     }
 
     .why__table td.why__ours {
+      border: 1.5px solid var(--gold);
       border-radius: var(--r-card-sm);
       padding: 14px 16px;
     }
