@@ -215,8 +215,15 @@ const links = [
     }
   }
 
-  /* Small phones: tighten everything so the bar stays two rows tall and
-     the links fit on one line. */
+  /* Phones: a second row of links pins a double-height bar over the fold,
+     so the bar carries the brand and the button only. */
+  @media (max-width: 640px) {
+    .nav__links {
+      display: none;
+    }
+  }
+
+  /* Small phones: tighten the bar itself. */
   @media (max-width: 480px) {
     .nav__bar {
       gap: 10px;
