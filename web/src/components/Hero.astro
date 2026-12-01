@@ -7,7 +7,6 @@ import { Picture } from "astro:assets";
 import heroImage from "../assets/hero.png";
 import { LAUNCHED } from "../config";
 import CtaButtons from "./CtaButtons.astro";
-import BrandLogo from "./BrandLogo.astro";
 ---
 
 <section class="hero">
@@ -26,10 +25,11 @@ import BrandLogo from "./BrandLogo.astro";
     <h1 class="hero__title">Your feed can wait.<br />Ship first.</h1>
 
     <p class="hero__lede">
-      ShipToScroll keeps <BrandLogo name="x" />, <BrandLogo name="youtube" />{" "}
-      and <BrandLogo name="instagram" /> locked on your Mac. Ship a feature or
-      solve a DSA problem to fill your vault, then scroll <span
-        class="hero__nowrap">guilt-free</span>.
+      ShipToScroll keeps <strong class="hero__app">X</strong>, <strong
+        class="hero__app">YouTube</strong> and <strong class="hero__app"
+      >Instagram</strong> locked on your Mac. Ship a feature or solve a DSA
+      problem to fill your vault, then scroll <span class="hero__nowrap"
+      >guilt-free</span>.
     </p>
 
     <CtaButtons context="hero" class="hero__cta" />
@@ -50,6 +50,8 @@ import BrandLogo from "./BrandLogo.astro";
   .hero {
     position: relative;
     isolation: isolate;
+    /* What the softened painting fades into. */
+    background: var(--sky);
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -69,6 +71,9 @@ import BrandLogo from "./BrandLogo.astro";
     object-fit: cover;
     /* Keeps the lamb in frame on the bottom left. */
     object-position: 0% 50%;
+    /* Pulled back a little so the headline and buttons sit forward of
+       the art instead of competing with it. */
+    opacity: 0.82;
   }
 
   .hero__inner {
@@ -83,10 +88,9 @@ import BrandLogo from "./BrandLogo.astro";
   }
 
   /* The painting runs from bright cloud to pale lake right behind this
-     line, and the brand marks break it up further, so the lede carries
-     its own soft panel rather than relying on the art staying light.
-     Same white-surface idiom as the navbar pill and the terminal card
-     on /locked. */
+     line, so the lede carries its own soft panel rather than relying on
+     the art staying light. Same white-surface idiom as the navbar pill
+     and the terminal card on /locked. */
   .hero__lede {
     max-width: 52ch;
     margin-top: 26px;
@@ -98,11 +102,16 @@ import BrandLogo from "./BrandLogo.astro";
     box-shadow: 0 6px 28px rgb(19 35 63 / 0.09);
     color: var(--ink);
     font-size: 1.0625rem;
-    /* Roomy enough that the oversized brand marks don't push their own
-       line taller than the rest of the paragraph. */
-    line-height: 1.75;
+    line-height: 1.7;
     /* Evens the three lines out, so the last one isn't a lone word. */
     text-wrap: balance;
+  }
+
+  /* The three app names carry the weight the marks used to. */
+  .hero__app {
+    color: var(--ink);
+    font-weight: 600;
+    white-space: nowrap;
   }
 
   /* "guilt-free" would otherwise break at its hyphen and strand "free". */

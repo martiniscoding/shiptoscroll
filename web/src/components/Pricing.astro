@@ -208,11 +208,19 @@ const trust = [
     flex-direction: column;
     position: relative;
     padding: 28px 26px;
+    /* Every card sits off the page; the featured one just sits higher. */
+    box-shadow:
+      0 2px 4px rgb(19 35 63 / 0.08),
+      0 10px 24px rgb(19 35 63 / 0.12),
+      0 24px 56px rgb(19 35 63 / 0.1);
   }
 
   .pricing__card--featured {
     border-color: var(--accent);
-    box-shadow: 0 10px 30px rgb(19 35 63 / 0.07);
+    box-shadow:
+      0 3px 6px rgb(19 35 63 / 0.1),
+      0 16px 36px rgb(19 35 63 / 0.16),
+      0 36px 80px rgb(19 35 63 / 0.14);
   }
 
   .pricing__badge {

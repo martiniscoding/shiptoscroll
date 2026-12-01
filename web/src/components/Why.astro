@@ -127,7 +127,12 @@ const rows = [
 
   .why__table {
     width: 100%;
-    border-collapse: collapse;
+    /* Separate, not collapse: a collapsed table throws away border-radius,
+       and the gold column needs real rounded caps. Spacing is zeroed so it
+       still reads as one grid, and the row rules move onto the cells
+       (a <tr> border draws nothing once borders are separate). */
+    border-collapse: separate;
+    border-spacing: 0;
     /* Fixed, so the three columns keep the widths below instead of being
        sized by whichever sentence happens to be longest. */
     table-layout: fixed;
@@ -153,7 +158,7 @@ const rows = [
     text-transform: uppercase;
   }
 
-  .why__table tbody tr {
+  .why__table tbody tr > * {
     border-top: 1px solid var(--line);
   }
 
@@ -189,23 +194,23 @@ const rows = [
   .why__table .why__ours {
     background: var(--sky-tint);
     color: var(--ink-soft);
-    border-left: 1.5px solid var(--gold);
-    border-right: 1.5px solid var(--gold);
+    border-left: 2px solid var(--gold);
+    border-right: 2px solid var(--gold);
   }
 
   .why__table thead .why__ours {
     color: var(--accent);
-    border-top: 1.5px solid var(--gold);
-    border-radius: var(--r-card-sm) var(--r-card-sm) 0 0;
+    border-top: 2px solid var(--gold);
+    border-radius: var(--r-card) var(--r-card) 0 0;
   }
 
   .why__table tbody tr:last-child .why__ours {
-    border-bottom: 1.5px solid var(--gold);
-    border-radius: 0 0 var(--r-card-sm) var(--r-card-sm);
+    border-bottom: 2px solid var(--gold);
+    border-radius: 0 0 var(--r-card) var(--r-card);
   }
 
-  /* Row dividers stop being grey where they cross the gold column. */
-  .why__table tbody tr .why__ours {
+  /* Row dividers go gold where they cross our column. */
+  .why__table tbody tr > .why__ours {
     border-top: 1px solid var(--gold-soft);
   }
 
@@ -255,7 +260,13 @@ const rows = [
     }
 
     .why__table tbody tr {
+      border-top: 1px solid var(--line);
       padding-block: 20px;
+    }
+
+    /* Stacked, the per-cell rules would draw a line above every block. */
+    .why__table tbody tr > * {
+      border-top: 0;
     }
 
     .why__table tbody th {
@@ -280,7 +291,7 @@ const rows = [
     }
 
     .why__table td.why__ours {
-      border: 1.5px solid var(--gold);
+      border: 2px solid var(--gold);
       border-radius: var(--r-card-sm);
       padding: 14px 16px;
     }
