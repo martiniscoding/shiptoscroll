@@ -1,28 +1,22 @@
 ---
 /**
- * "Why ShipToScroll": the case against plain blockers. A three-up stat
- * strip, then a hairline comparison table. No art here — the sections
- * either side of it already carry the lamb.
+ * "Why ShipToScroll": the case against plain blockers, as a hairline
+ * comparison table. No art here — the sections either side of it
+ * already carry the lamb.
  *
  * The table collapses into one card per row below 760px, with the column
  * headings repeated from the `data-label` attributes.
  */
-const stats = [
-  { figure: "15 min", label: "per push, and per hour of coding" },
-  { figure: "0", label: "lines of your code read" },
-  { figure: "3", label: "emergency passes a month" },
-];
-
 const rows = [
   {
     aspect: "Getting back in",
     plain: "Wait out the timer, or quit the app and lose the streak.",
-    ours: "Push, code or solve. Your vault opens the feed.",
+    ours: "Ship a feature or solve a problem. Your vault opens the feed.",
   },
   {
     aspect: "What it rewards",
     plain: "Nothing. The clock runs whether you work or not.",
-    ours: "Real work. Pushes, coding time and solved problems.",
+    ours: "Real work. Features shipped, coding time, problems solved.",
   },
   {
     aspect: "Leftover time",
@@ -52,17 +46,6 @@ const rows = [
         puts a price on your feed instead, and the price is real work.
       </p>
     </div>
-
-    <ul class="why__stats">
-      {
-        stats.map((stat) => (
-          <li class="why__stat">
-            <span class="why__figure">{stat.figure}</span>
-            <span class="why__label">{stat.label}</span>
-          </li>
-        ))
-      }
-    </ul>
 
     <div class="card why__table-card">
       <table class="why__table">
@@ -132,38 +115,6 @@ const rows = [
     letter-spacing: 0.08em;
     text-transform: uppercase;
     margin-bottom: 14px;
-  }
-
-  /* ---------- Stat strip ---------- */
-
-  .why__stats {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-    list-style: none;
-    margin: 44px 0 0;
-    padding: 0;
-  }
-
-  .why__stat {
-    border-top: 1px solid var(--line-strong);
-    padding-top: 16px;
-  }
-
-  .why__figure {
-    display: block;
-    font-family: var(--font-serif);
-    font-size: clamp(2.2rem, 4vw, 3rem);
-    line-height: 1.05;
-    letter-spacing: -0.02em;
-    color: var(--ink);
-  }
-
-  .why__label {
-    display: block;
-    margin-top: 6px;
-    color: var(--muted);
-    font-size: 0.9375rem;
   }
 
   /* ---------- Comparison table ---------- */
@@ -274,26 +225,6 @@ const rows = [
   /* One card per row: the table header is dropped and each cell carries
      its own label instead. */
   @media (max-width: 760px) {
-    .why__stats {
-      grid-template-columns: 1fr;
-      gap: 0;
-    }
-
-    .why__stat {
-      display: flex;
-      align-items: baseline;
-      gap: 12px;
-      padding-block: 14px;
-    }
-
-    .why__figure {
-      font-size: 1.75rem;
-    }
-
-    .why__label {
-      margin-top: 0;
-    }
-
     .why__table-card {
       padding: 4px 18px 8px;
     }
