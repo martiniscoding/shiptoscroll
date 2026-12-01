@@ -1,0 +1,339 @@
+---
+/**
+ * The lamb mascot with a speech bubble, cycling through its moods on its
+ * own. Two line sets so the page's two lambs never say the same thing:
+ * `block` nags about tabs, `how` narrates the fill-the-vault loop.
+ *
+ * The three paintings are stacked and cross-faded, so a mood change costs
+ * no layout and never flashes an unloaded image. The cycle is an
+ * enhancement: without JavaScript the lamb holds the first line, which is
+ * the state rendered in the HTML.
+ */
+import { Image } from "astro:assets";
+import lambCalm from "../assets/lamb-calm.png";
+import lambCelebrating from "../assets/lamb-celebrating.png";
+import lambUnimpressed from "../assets/lamb-unimpressed.png";
+
+interface Props {
+  /** Which line set the lamb runs through. */
+  set?: "block" | "how";
+  /** Rendered box for the lamb, in px. */
+  size?: number;
+  class?: string;
+}
+
+const { set = "block", size = 150, class: className } = Astro.props;
+
+const art = [
+  { mood: "unimpressed", src: lambUnimpressed },
+  { mood: "calm", src: lambCalm },
+  { mood: "celebrating", src: lambCelebrating },
+] as const;
+
+/**
+ * One loop of the lamb's inner life. Each set is a small arc rather than
+ * a bag of jokes, and the first line is the no-JavaScript state, so it
+ * has to stand on its own.
+ */
+const sets = {
+  // Beside "Lock whatever pulls you away": nags, softens, then one good push.
+  block: [
+    { mood: "unimpressed", line: "x.com again? Push first.", hold: 3800 },
+    { mood: "unimpressed", line: "That's the sixth tab. I'm counting.", hold: 3600 },
+    { mood: "calm", line: "Add any site. I'll keep it shut.", hold: 3600 },
+    { mood: "unimpressed", line: "Hacker News is not a commit.", hold: 3600 },
+    { mood: "celebrating", line: "Pushed! 15 minutes in the vault.", hold: 4400 },
+    { mood: "calm", line: "The feed will still be there.", hold: 3800 },
+  ],
+  // Beside "How it works": walks through the loop the three steps describe.
+  how: [
+    { mood: "celebrating", line: "Push, code or solve. Same vault.", hold: 4200 },
+    { mood: "calm", line: "Your code never leaves your Mac.", hold: 4000 },
+    { mood: "unimpressed", line: "Amending the same commit? Nice try.", hold: 4000 },
+    { mood: "celebrating", line: "That's 15 more minutes. Go on.", hold: 4400 },
+    { mood: "calm", line: "An hour of coding is 15 minutes.", hold: 4000 },
+  ],
+} as const;
+
+const moods = sets[set];
+---
+
+<div
+  class:list={["moodlamb", className]}
+  data-mood={moods[0].mood}
+  style={`--lamb-size: ${size}px`}
+>
+  <p class="moodlamb__bubble" data-bubble>{moods[0].line}</p>
+
+  <div
+    class="moodlamb__art"
+    data-art
+    role="img"
+    aria-label="The ShipToScroll lamb, changing its mind about your tabs."
+  >
+    {
+      art.map(({ mood, src }) => (
+        <Image
+          class:list={["moodlamb__frame", mood === moods[0].mood && "is-on"]}
+          data-frame={mood}
+          src={src}
+          alt=""
+          width={size}
+          height={size}
+          densities={[1, 2]}
+          loading="lazy"
+        />
+      ))
+    }
+  </div>
+</div>
+
+<script is:inline define:vars={{ moods }}>
+  (() => {
+    const root = document.currentScript.previousElementSibling;
+    if (!root || !root.classList.contains("moodlamb")) return;
+
+    const bubble = root.querySelector("[data-bubble]");
+    const art = root.querySelector("[data-art]");
+    const frames = root.querySelectorAll("[data-frame]");
+    if (!bubble || !art || !frames.length) return;
+
+    // Reduced motion drops the bob and the cross-fade (the stylesheet does
+    // that part) and slows the cycle down. It never stops it: the changing
+    // mood is the point, the bouncing is not.
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    let index = 0;
+    let timer = null;
+    let onScreen = false;
+    let reading = false;
+
+    const show = (next) => {
+      index = (next + moods.length) % moods.length;
+      const { mood, line } = moods[index];
+
+      root.dataset.mood = mood;
+      bubble.textContent = line;
+      frames.forEach((frame) => {
+        frame.classList.toggle("is-on", frame.dataset.frame === mood);
+      });
+
+      // Restart the entry animation on an element that is already on screen.
+      root.classList.remove("is-changing");
+      void root.offsetWidth;
+      root.classList.add("is-changing");
+    };
+
+    // Runs on its own whenever the lamb is on screen. The only pause is a
+    // keyboard focus, so a line can't change mid-read for someone tabbing
+    // through; hovering deliberately does not stop it.
+    const schedule = () => {
+      clearTimeout(timer);
+      timer = null;
+      if (!onScreen || reading) return;
+      const hold = moods[index].hold * (still.matches ? 1.4 : 1);
+      timer = setTimeout(() => {
+        show(index + 1);
+        schedule();
+      }, hold);
+    };
+
+    const advance = () => {
+      show(index + 1);
+      schedule();
+    };
+
+    art.tabIndex = 0;
+    art.setAttribute("title", "Give the lamb something else to say");
+    art.classList.add("is-interactive");
+    art.addEventListener("click", advance);
+    art.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        advance();
+      }
+    });
+    art.addEventListener("focus", () => {
+      reading = true;
+      schedule();
+    });
+    art.addEventListener("blur", () => {
+      reading = false;
+      schedule();
+    });
+
+    new IntersectionObserver(
+      ([entry]) => {
+        onScreen = entry.isIntersecting;
+        schedule();
+      },
+      { threshold: 0.25 },
+    ).observe(root);
+
+    still.addEventListener("change", schedule);
+  })();
+</script>
+
+<style>
+  .moodlamb {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+
+  .moodlamb__bubble {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-card-sm);
+    padding: 11px 16px;
+    color: var(--ink);
+    font-size: 0.9375rem;
+    white-space: nowrap;
+  }
+
+  /* The little tail that points the line at the lamb. */
+  .moodlamb__bubble::before,
+  .moodlamb__bubble::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 100%;
+    width: 0;
+    height: 0;
+    border: 7px solid transparent;
+    border-left-color: var(--line);
+    transform: translateY(-50%);
+  }
+
+  .moodlamb__bubble::after {
+    border-left-color: var(--surface);
+    margin-left: -1.5px;
+  }
+
+  .moodlamb__art {
+    position: relative;
+    flex-shrink: 0;
+    width: var(--lamb-size);
+    height: var(--lamb-size);
+    border-radius: 50%;
+  }
+
+  .moodlamb__art.is-interactive {
+    cursor: pointer;
+  }
+
+  .moodlamb__art:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 6px;
+  }
+
+  .moodlamb__frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    opacity: 0;
+    transform: scale(0.94);
+    transition:
+      opacity 170ms ease-in,
+      transform 170ms ease-in;
+  }
+
+  .moodlamb__frame.is-on {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 280ms ease-out 130ms,
+      transform 280ms ease-out 130ms;
+  }
+
+  /* Entry beats, replayed on every change by re-adding the class. */
+  .moodlamb.is-changing .moodlamb__bubble {
+    animation: lamb-say 320ms ease-out;
+  }
+
+  .moodlamb.is-changing .moodlamb__frame.is-on {
+    animation: lamb-bob 420ms ease-out;
+  }
+
+  .moodlamb.is-changing[data-mood="celebrating"] .moodlamb__frame.is-on {
+    animation: lamb-hop 620ms cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+
+  @keyframes lamb-say {
+    from {
+      opacity: 0;
+      transform: translateX(8px) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes lamb-bob {
+    0% {
+      transform: translateY(4px) scale(0.94);
+    }
+    60% {
+      transform: translateY(-3px) scale(1.02);
+    }
+    100% {
+      transform: none;
+    }
+  }
+
+  @keyframes lamb-hop {
+    0% {
+      transform: translateY(0) scale(0.94) rotate(-3deg);
+    }
+    45% {
+      transform: translateY(-14px) scale(1.05) rotate(2deg);
+    }
+    75% {
+      transform: translateY(0) scale(1.02);
+    }
+    100% {
+      transform: none;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .moodlamb {
+      gap: 12px;
+    }
+
+    .moodlamb__bubble {
+      white-space: normal;
+      font-size: 0.875rem;
+      /* Two lines of room, so a longer line doesn't nudge the lamb. */
+      min-height: 3.1em;
+      display: flex;
+      align-items: center;
+    }
+
+    .moodlamb__art {
+      /* The caller sets --lamb-size inline, which outranks any rule here,
+         so cap the box rather than trying to redefine the variable. */
+      width: min(var(--lamb-size), 112px);
+      height: min(var(--lamb-size), 112px);
+    }
+  }
+
+  /* Still changes, just without the movement: an instant swap and no bob. */
+  @media (prefers-reduced-motion: reduce) {
+    .moodlamb__frame,
+    .moodlamb__frame.is-on {
+      transition: opacity 120ms linear;
+      transform: none;
+    }
+
+    .moodlamb.is-changing .moodlamb__bubble,
+    .moodlamb.is-changing .moodlamb__frame.is-on {
+      animation: none;
+    }
+  }
+</style>

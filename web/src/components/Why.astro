@@ -1,0 +1,358 @@
+---
+/**
+ * "Why ShipToScroll": the case against plain blockers. A three-up stat
+ * strip, then a hairline comparison table. No art here — the sections
+ * either side of it already carry the lamb.
+ *
+ * The table collapses into one card per row below 760px, with the column
+ * headings repeated from the `data-label` attributes.
+ */
+const stats = [
+  { figure: "15 min", label: "per push, and per hour of coding" },
+  { figure: "0", label: "lines of your code read" },
+  { figure: "3", label: "emergency passes a month" },
+];
+
+const rows = [
+  {
+    aspect: "Getting back in",
+    plain: "Wait out the timer, or quit the app and lose the streak.",
+    ours: "Push, code or solve. Your vault opens the feed.",
+  },
+  {
+    aspect: "What it rewards",
+    plain: "Nothing. The clock runs whether you work or not.",
+    ours: "Real work. Pushes, coding time and solved problems.",
+  },
+  {
+    aspect: "Leftover time",
+    plain: "Gone the moment the session ends.",
+    ours: "Up to 30 unused minutes roll into tomorrow.",
+  },
+  {
+    aspect: "Bad days",
+    plain: "The block holds, so you spend the day fighting it.",
+    ours: "Three emergency passes a month, no questions asked.",
+  },
+  {
+    aspect: "Your code",
+    plain: "Not involved — and not helping either.",
+    ours: "Never read, never uploaded. It never leaves your Mac.",
+  },
+];
+---
+
+<section class="why section" id="why">
+  <div class="container">
+    <div class="why__head">
+      <p class="eyebrow">Why ShipToScroll</p>
+      <h2>Most blockers just say no.</h2>
+      <p class="lede">
+        Willpower apps lock the door and hope you never find the key. This one
+        puts a price on your feed instead, and the price is real work.
+      </p>
+    </div>
+
+    <ul class="why__stats">
+      {
+        stats.map((stat) => (
+          <li class="why__stat">
+            <span class="why__figure">{stat.figure}</span>
+            <span class="why__label">{stat.label}</span>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="card why__table-card">
+      <table class="why__table">
+        <thead>
+          <tr>
+            <th scope="col"><span class="visually-hidden">What changes</span></th>
+            <th scope="col">A plain blocker</th>
+            <th scope="col" class="why__ours">ShipToScroll</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            rows.map((row) => (
+              <tr>
+                <th scope="row">{row.aspect}</th>
+                <td data-label="A plain blocker">{row.plain}</td>
+                <td data-label="ShipToScroll" class="why__ours">
+                  <span class="why__ours-inner">
+                    <svg
+                      class="why__check"
+                      viewBox="0 0 16 16"
+                      width="16"
+                      height="16"
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <path
+                        d="M3 8.5l3.2 3.2L13 5"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                    <span>{row.ours}</span>
+                  </span>
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <p class="why__note">
+      It doesn't touch your workflow. Keep using the same git, the same
+      editor, the same terminal — ShipToScroll only listens.
+    </p>
+  </div>
+</section>
+
+<style>
+  .why__head {
+    max-width: 640px;
+  }
+
+  .why__head .lede {
+    margin-top: 16px;
+    max-width: 48ch;
+  }
+
+  .eyebrow {
+    color: var(--accent);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  /* ---------- Stat strip ---------- */
+
+  .why__stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    list-style: none;
+    margin: 44px 0 0;
+    padding: 0;
+  }
+
+  .why__stat {
+    border-top: 1px solid var(--line-strong);
+    padding-top: 16px;
+  }
+
+  .why__figure {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: clamp(2.2rem, 4vw, 3rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .why__label {
+    display: block;
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+
+  /* ---------- Comparison table ---------- */
+
+  .why__table-card {
+    margin-top: 48px;
+    padding: 8px 28px 20px;
+    overflow: hidden;
+  }
+
+  .why__table {
+    width: 100%;
+    border-collapse: collapse;
+    /* Fixed, so the three columns keep the widths below instead of being
+       sized by whichever sentence happens to be longest. */
+    table-layout: fixed;
+    text-align: left;
+  }
+
+  .why__table th,
+  .why__table td {
+    padding: 18px 20px;
+    vertical-align: top;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .why__table thead th {
+    padding-top: 20px;
+    padding-bottom: 12px;
+    color: var(--muted);
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .why__table tbody tr {
+    border-top: 1px solid var(--line);
+  }
+
+  .why__table tbody th {
+    padding-left: 0;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .why__table td {
+    color: var(--muted);
+  }
+
+  /* With table-layout: fixed the header row sets every column width. */
+  .why__table thead th:first-child {
+    width: 23%;
+  }
+
+  .why__table thead th:nth-child(2) {
+    width: 38%;
+  }
+
+  .why__table thead th:last-child {
+    width: 39%;
+  }
+
+  /* The winning column gets its own tint, running the height of the card. */
+  .why__table .why__ours {
+    background: var(--sky-tint);
+    color: var(--ink-soft);
+  }
+
+  .why__table thead .why__ours {
+    color: var(--accent);
+    border-radius: var(--r-card-sm) var(--r-card-sm) 0 0;
+  }
+
+  .why__table tbody tr:last-child .why__ours {
+    border-radius: 0 0 var(--r-card-sm) var(--r-card-sm);
+  }
+
+  .why__ours-inner {
+    display: flex;
+    gap: 10px;
+  }
+
+  .why__check {
+    color: var(--accent);
+    flex-shrink: 0;
+    margin-top: 4px;
+  }
+
+  .why__note {
+    margin-top: 22px;
+    color: var(--muted);
+    font-size: 0.875rem;
+    max-width: 60ch;
+  }
+
+  @media (max-width: 900px) {
+    .why__table th,
+    .why__table td {
+      padding: 15px 14px;
+    }
+  }
+
+  /* One card per row: the table header is dropped and each cell carries
+     its own label instead. */
+  @media (max-width: 760px) {
+    .why__stats {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+
+    .why__stat {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      padding-block: 14px;
+    }
+
+    .why__figure {
+      font-size: 1.75rem;
+    }
+
+    .why__label {
+      margin-top: 0;
+    }
+
+    .why__table-card {
+      padding: 4px 18px 8px;
+    }
+
+    .why__table,
+    .why__table tbody,
+    .why__table tr,
+    .why__table th,
+    .why__table td {
+      display: block;
+      width: auto;
+    }
+
+    .why__table thead {
+      display: none;
+    }
+
+    .why__table tbody tr {
+      padding-block: 20px;
+    }
+
+    .why__table tbody th {
+      padding: 0 0 12px;
+      font-size: 1rem;
+    }
+
+    .why__table td {
+      padding: 0;
+      margin-top: 12px;
+    }
+
+    .why__table td::before {
+      content: attr(data-label);
+      display: block;
+      margin-bottom: 4px;
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .why__table td.why__ours {
+      border-radius: var(--r-card-sm);
+      padding: 14px 16px;
+    }
+
+    .why__ours-inner {
+      display: block;
+    }
+
+    .why__table td.why__ours::before {
+      color: var(--accent);
+    }
+
+    .why__check {
+      display: inline-block;
+      vertical-align: -3px;
+      margin: 0 6px 0 0;
+    }
+  }
+</style>
