@@ -21,6 +21,16 @@ import CtaButtons from "./CtaButtons.astro";
     fetchpriority="high"
   />
 
+  <!-- Sits over the painting, tracking the same crop, so the z's stay on
+       the sleeping lamb's head at every width. Decoration only. -->
+  <div class="hero__sleep" aria-hidden="true">
+    <span class="hero__zzz">
+      <span class="hero__z">z</span>
+      <span class="hero__z">z</span>
+      <span class="hero__z">z</span>
+    </span>
+  </div>
+
   <div class="container hero__inner">
     <h1 class="hero__title">Your feed can wait.<br />Ship first.</h1>
 
@@ -48,16 +58,25 @@ import CtaButtons from "./CtaButtons.astro";
 
 <style>
   .hero {
+    /* Height lives in a variable because the z's have to recreate the
+       painting's object-fit: cover box to sit on the lamb's head. */
+    --hero-h: min(100svh, 880px);
+    /* The painting's own aspect ratio. */
+    --hero-ar: 2.3358;
+    /* Matches object-position's x on .hero__bg, as a 0-1 fraction. */
+    --hero-px: 0;
+
     position: relative;
     isolation: isolate;
-    /* What the softened painting fades into. */
+    /* Behind the painting, so a hero that is still decoding (or an
+       image that never arrives) reads as sky, not as a white hole. */
     background: var(--sky);
     display: flex;
     flex-direction: column;
     justify-content: center;
     /* Never taller than the window, so the call to action is always
        above the fold. On tall screens it stops growing at 880px. */
-    min-height: min(100svh, 880px);
+    min-height: var(--hero-h);
     padding-block: 112px 56px;
     overflow: hidden;
   }
@@ -71,9 +90,89 @@ import CtaButtons from "./CtaButtons.astro";
     object-fit: cover;
     /* Keeps the lamb in frame on the bottom left. */
     object-position: 0% 50%;
-    /* Pulled back a little so the headline and buttons sit forward of
-       the art instead of competing with it. */
-    opacity: 0.82;
+  }
+
+  /* ---------- Sleeping z's ---------- */
+
+  /* A stand-in for the painting's painted box. object-fit: cover scales
+     by whichever axis overflows, so the width is the larger of the hero
+     and the height-driven width, and the height follows the ratio. The
+     left offset is object-position's own formula: p * (container - box).
+     Any percentage inside this box is therefore a percentage of the
+     painting, wherever it happens to be cropped. */
+  .hero__sleep {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--hero-px) * 100%);
+    translate: calc(var(--hero-px) * -100%) -50%;
+    width: max(100%, calc(var(--hero-h) * var(--hero-ar)));
+    aspect-ratio: var(--hero-ar);
+    pointer-events: none;
+  }
+
+  /* The lamb's head sits at roughly 13% / 58% of the painting. */
+  .hero__zzz {
+    position: absolute;
+    left: 13%;
+    top: 58%;
+    font-family: var(--font-serif);
+    font-size: clamp(1.5rem, 2.4vw, 2.25rem);
+    line-height: 1;
+    color: var(--ink);
+    text-shadow: 0 1px 10px rgb(255 255 255 / 0.85);
+  }
+
+  .hero__z {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    opacity: 0;
+    animation: hero-zzz 4.2s ease-out infinite;
+  }
+
+  /* Each z leaves a beat after the one before it. */
+  .hero__z:nth-child(2) {
+    font-size: 0.78em;
+    animation-delay: 1.4s;
+  }
+
+  .hero__z:nth-child(3) {
+    font-size: 0.6em;
+    animation-delay: 2.8s;
+  }
+
+  /* Up and to the right, growing and fading as it goes. */
+  @keyframes hero-zzz {
+    0% {
+      opacity: 0;
+      transform: translate(0, 0) scale(0.7) rotate(-8deg);
+    }
+    15% {
+      opacity: 0.85;
+    }
+    70% {
+      opacity: 0.55;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(2.2em, -3.4em) scale(1.25) rotate(10deg);
+    }
+  }
+
+  /* Still asleep, just not animated. */
+  @media (prefers-reduced-motion: reduce) {
+    .hero__z {
+      animation: none;
+      opacity: 0.7;
+    }
+
+    .hero__z:nth-child(2) {
+      transform: translate(1.1em, -1.7em);
+    }
+
+    .hero__z:nth-child(3) {
+      transform: translate(2.2em, -3.4em);
+    }
   }
 
   .hero__inner {
@@ -141,7 +240,8 @@ import CtaButtons from "./CtaButtons.astro";
   /* Tablet: ease the crop right so the headline clears the tree. */
   @media (max-width: 1080px) {
     .hero {
-      min-height: min(100svh, 820px);
+      --hero-h: min(100svh, 820px);
+      --hero-px: 0.18;
     }
 
     .hero :global(.hero__bg) {
@@ -154,20 +254,76 @@ import CtaButtons from "./CtaButtons.astro";
      side instead; the lamb reappears further down the page. */
   @media (max-width: 820px) {
     .hero {
-      min-height: min(100svh, 760px);
+      --hero-h: min(100svh, 760px);
+      --hero-px: 0.62;
       padding-block: 128px 56px;
     }
 
     .hero :global(.hero__bg) {
       object-position: 62% 50%;
     }
+
+    /* This crop shows the open lake, not the lamb — nothing to sleep. */
+    .hero__sleep {
+      display: none;
+    }
   }
 
-  @media (max-width: 480px) {
+  /* Phones: nothing in the painting can hold a headline at this width,
+     so the fold is open sky with the copy left-aligned against it, and
+     the lamb's lake moves into the flow as a band under the buttons. */
+  @media (max-width: 640px) {
     .hero {
-      min-height: 720px;
-      /* Clears the two-row navbar with room to breathe. */
-      padding-block: 190px 48px;
+      --hero-h: auto;
+      min-height: 0;
+      /* Clears the single-row navbar with room to breathe. */
+      padding-block: 108px 0;
+      background: linear-gradient(180deg, #dce7f9 0%, #e8effb 100%);
+    }
+
+    .hero__inner {
+      order: 1;
+      align-items: flex-start;
+      text-align: left;
+    }
+
+    /* Over open sky the panel has nothing left to protect the copy from. */
+    .hero__lede {
+      max-width: none;
+      margin-top: 22px;
+      padding: 0;
+      border-radius: 0;
+      background: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      box-shadow: none;
+      text-wrap: pretty;
+    }
+
+    .hero__inner :global(.hero__cta) {
+      margin-top: 28px;
+      width: 100%;
+    }
+
+    .hero__inner :global(.hero__cta .btn) {
+      flex: 1 1 auto;
+      justify-content: center;
+    }
+
+    /* Out of the backdrop and into the flow, below the call to action.
+       <Picture> puts the class on the img, so the flex item to reorder
+       is the <picture> around it. */
+    .hero :global(picture) {
+      order: 2;
+      width: 100%;
+      margin-top: 40px;
+    }
+
+    .hero :global(.hero__bg) {
+      position: static;
+      z-index: 0;
+      height: clamp(180px, 46vw, 240px);
+      object-position: 6% 50%;
     }
   }
 </style>
