@@ -110,13 +110,14 @@ import CtaButtons from "./CtaButtons.astro";
     pointer-events: none;
   }
 
-  /* The lamb's head sits at roughly 13% / 58% of the painting. */
+  /* Pinned to the top right of the lamb's head, so the trail hugs him
+     instead of floating off into the sky. */
   .hero__zzz {
     position: absolute;
-    left: 13%;
-    top: 58%;
+    left: 12.4%;
+    top: 61%;
     font-family: var(--font-serif);
-    font-size: clamp(1.5rem, 2.4vw, 2.25rem);
+    font-size: clamp(1.1rem, 1.7vw, 1.6rem);
     line-height: 1;
     color: var(--ink);
     text-shadow: 0 1px 10px rgb(255 255 255 / 0.85);
@@ -155,7 +156,7 @@ import CtaButtons from "./CtaButtons.astro";
     }
     100% {
       opacity: 0;
-      transform: translate(2.2em, -3.4em) scale(1.25) rotate(10deg);
+      transform: translate(1.3em, -2.2em) scale(1.2) rotate(10deg);
     }
   }
 
@@ -167,11 +168,11 @@ import CtaButtons from "./CtaButtons.astro";
     }
 
     .hero__z:nth-child(2) {
-      transform: translate(1.1em, -1.7em);
+      transform: translate(0.65em, -1.1em);
     }
 
     .hero__z:nth-child(3) {
-      transform: translate(2.2em, -3.4em);
+      transform: translate(1.3em, -2.2em);
     }
   }
 
