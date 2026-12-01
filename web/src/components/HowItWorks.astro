@@ -1,24 +1,17 @@
 ---
 /**
  * "How it works": a white band holding the three steps, numbered in
- * large serif accent figures, with the celebrating lamb in the header.
+ * large serif accent figures, with the lamb narrating the loop from the
+ * header.
  */
-import { Image } from "astro:assets";
-import lambCelebrating from "../assets/lamb-celebrating.png";
+import MoodLamb from "./MoodLamb.astro";
 ---
 
 <section class="how band section" id="how">
   <div class="container">
     <div class="how__head">
       <h2>How it works</h2>
-      <Image
-        src={lambCelebrating}
-        alt="The ShipToScroll lamb celebrating a push."
-        width={170}
-        height={166}
-        densities={[1, 2]}
-        loading="lazy"
-      />
+      <MoodLamb set="how" class="how__lamb" size={170} />
     </div>
 
     <ol class="how__steps">
@@ -29,18 +22,17 @@ import lambCelebrating from "../assets/lamb-celebrating.png";
       </li>
       <li class="how__step">
         <span class="how__num" aria-hidden="true">2</span>
-        <h3>Choose your repos</h3>
+        <h3>Do real work</h3>
         <p>
-          Point it at the folders you code in. Private and work repos count,
-          and your code never leaves your Mac.
+          Push code, write code or solve problems. Your vault fills as you go.
         </p>
       </li>
       <li class="how__step">
         <span class="how__num" aria-hidden="true">3</span>
-        <h3>Push to unlock</h3>
+        <h3>Scroll guilt-free</h3>
         <p>
-          Every <code>git push</code> adds 30 minutes. The timer only runs while
-          you're on a blocked site.
+          Spend your vault on X, YouTube or anything you locked. When it's
+          empty, everything locks again.
         </p>
       </li>
     </ol>
@@ -84,14 +76,21 @@ import lambCelebrating from "../assets/lamb-celebrating.png";
     line-height: 1.65;
   }
 
+  @media (max-width: 900px) {
+    .how__head {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 24px;
+    }
+
+    .how__head :global(.how__lamb) {
+      align-self: flex-end;
+    }
+  }
+
   @media (max-width: 720px) {
     .how__head {
       margin-bottom: 40px;
-    }
-
-    .how__head :global(img) {
-      width: 120px;
-      height: 117px;
     }
 
     .how__steps {

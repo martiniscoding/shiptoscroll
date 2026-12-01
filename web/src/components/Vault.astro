@@ -1,0 +1,109 @@
+---
+/**
+ * "Your vault, your rules": the three daily rules, as a compact row on
+ * the sky background. No cards — this sits between two heavier sections
+ * and is meant to read as a breath, not another grid of boxes.
+ */
+const rules = [
+  {
+    title: "Fresh every day",
+    body: "Your vault resets at the time you choose. Default 4 AM, so late nights still count.",
+  },
+  {
+    title: "A little carries over",
+    body: "Up to 30 unused minutes roll into tomorrow.",
+  },
+  {
+    title: "A daily limit",
+    body: "Earn up to 3 hours a day, so a long coding day doesn't turn into a weekend of scrolling.",
+  },
+];
+---
+
+<section class="vault section" id="vault">
+  <div class="container">
+    <div class="vault__head">
+      <h2>Your vault, your rules</h2>
+      <p class="lede">
+        The vault runs on a day, not a clock you can game.
+      </p>
+    </div>
+
+    <ul class="vault__row">
+      {
+        rules.map((rule) => (
+          <li class="vault__item">
+            <h3>{rule.title}</h3>
+            <p>{rule.body}</p>
+          </li>
+        ))
+      }
+    </ul>
+
+    <p class="vault__note">All of these can be changed in Settings.</p>
+  </div>
+</section>
+
+<style>
+  /* Tighter than a full .section: this is a short band between How it
+     works and Pricing, not a destination of its own. */
+  .vault {
+    padding-block: clamp(56px, 6.5vw, 80px);
+  }
+
+  .vault__head {
+    max-width: 620px;
+    margin-bottom: 36px;
+  }
+
+  .vault__head .lede {
+    margin-top: 14px;
+    max-width: 48ch;
+  }
+
+  .vault__row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px 36px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* A hairline rule instead of a card keeps this lighter than the
+     sections either side of it. */
+  .vault__item {
+    border-top: 1px solid var(--line-strong);
+    padding-top: 16px;
+  }
+
+  .vault__item h3 {
+    margin-bottom: 8px;
+  }
+
+  .vault__item p {
+    color: var(--muted);
+    font-size: 0.9375rem;
+    line-height: 1.65;
+  }
+
+  .vault__note {
+    margin-top: 28px;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  @media (max-width: 720px) {
+    .vault__head {
+      margin-bottom: 28px;
+    }
+
+    .vault__row {
+      gap: 20px;
+    }
+
+    .vault__note {
+      margin-top: 22px;
+    }
+  }
+</style>
