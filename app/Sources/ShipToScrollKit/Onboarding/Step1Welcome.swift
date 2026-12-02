@@ -15,14 +15,17 @@ struct Step1Welcome: View {
         VStack(spacing: 0) {
             Spacer(minLength: 0)
 
-            LambView(mood: .calm, height: 150)
+            BrandLockup(iconSize: 104)
 
             Text("Your feed can wait.\nShip first.")
                 .font(Fonts.display(44))
                 .foregroundStyle(Token.ink)
                 .multilineTextAlignment(.center)
                 .lineSpacing(2)
-                .padding(.top, 18)
+                // Without this the two lines collapse into one and the
+                // second is truncated away.
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 20)
 
             Text("ShipToScroll keeps your distractions locked until you've done some real work.")
                 .font(.system(size: 13.5))
