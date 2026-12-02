@@ -12,7 +12,7 @@ PROJECT = ShipToScroll.xcodeproj
 SCHEME  = ShipToScroll
 DERIVED = .build/xcode
 
-.PHONY: build run release open test marks shots clean
+.PHONY: build run dash-run release open test marks shots dash clean
 
 build:            ## build the app with Xcode
 	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Debug \
@@ -21,6 +21,10 @@ build:            ## build the app with Xcode
 run: build        ## build and launch it
 	@pkill -x ShipToScroll || true
 	open $(DERIVED)/Build/Products/Debug/ShipToScroll.app
+
+dash-run: build   ## launch straight into the dashboard, skipping onboarding
+	@pkill -x ShipToScroll || true
+	open $(DERIVED)/Build/Products/Debug/ShipToScroll.app --args --dashboard
 
 release:          ## build the Release configuration
 	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Release \
@@ -39,6 +43,10 @@ marks:            ## render every brand mark to .build/marks.png
 shots:            ## render each onboarding step to .build/step-N.png
 	swift build --product MarkSheet
 	@for n in 1 2 3 4 5 6 7; do ./.build/debug/MarkSheet .build/step-$$n.png step $$n; done
+
+dash:             ## render the dashboard to .build/dashboard.png
+	swift build --product MarkSheet
+	./.build/debug/MarkSheet .build/dashboard.png dash week
 
 clean:
 	rm -rf .build
