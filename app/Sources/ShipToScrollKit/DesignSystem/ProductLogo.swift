@@ -9,7 +9,7 @@ struct AppIconView: View {
     var size: CGFloat = 104
 
     private var image: NSImage? {
-        guard let url = Bundle.module.url(forResource: "app-icon", withExtension: "png") else {
+        guard let url = Bundle.resources.url(forResource: "app-icon", withExtension: "png") else {
             return nil
         }
         return NSImage(contentsOf: url)

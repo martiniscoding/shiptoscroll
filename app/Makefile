@@ -1,15 +1,36 @@
-# Day-to-day commands while there is no Xcode project yet.
-.PHONY: build run app marks shots dash dash-run clean
+# The app is built by the Xcode project. The Swift package builds the same
+# sources for `swift test` and for the MarkSheet dev tool, which is why both
+# exist side by side.
+#
+# Xcode lives in /Applications but the command line still points at the
+# Command Line Tools, so DEVELOPER_DIR picks it per command. Run
+# `sudo xcode-select -s /Applications/Xcode.app` once to make it the default
+# and this becomes unnecessary.
+export DEVELOPER_DIR ?= /Applications/Xcode.app/Contents/Developer
 
-build:            ## compile the sources
-	swift build
+PROJECT = ShipToScroll.xcodeproj
+SCHEME  = ShipToScroll
+DERIVED = .build/xcode
 
-app:              ## compile and wrap the binary in ShipToScroll.app
-	./scripts/bundle.sh debug
+.PHONY: build run release open test marks shots clean
 
-run: app          ## build the .app and launch it
+build:            ## build the app with Xcode
+	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Debug \
+		-derivedDataPath $(DERIVED) build
+
+run: build        ## build and launch it
 	@pkill -x ShipToScroll || true
-	open .build/ShipToScroll.app
+	open $(DERIVED)/Build/Products/Debug/ShipToScroll.app
+
+release:          ## build the Release configuration
+	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Release \
+		-derivedDataPath $(DERIVED) build
+
+open:             ## open the project in Xcode
+	open $(PROJECT)
+
+test:             ## run the package's unit tests
+	swift test
 
 marks:            ## render every brand mark to .build/marks.png
 	swift build --product MarkSheet
@@ -18,14 +39,6 @@ marks:            ## render every brand mark to .build/marks.png
 shots:            ## render each onboarding step to .build/step-N.png
 	swift build --product MarkSheet
 	@for n in 1 2 3 4 5 6 7; do ./.build/debug/MarkSheet .build/step-$$n.png step $$n; done
-
-dash:             ## render the dashboard to .build/dashboard-RANGE.png
-	swift build --product MarkSheet
-	@for r in today week month; do ./.build/debug/MarkSheet .build/dashboard-$$r.png dash $$r; done
-
-dash-run: app     ## launch the app straight into the dashboard window
-	@pkill -x ShipToScroll || true
-	open .build/ShipToScroll.app --args --dashboard
 
 clean:
 	rm -rf .build

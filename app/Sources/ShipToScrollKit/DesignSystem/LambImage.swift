@@ -19,7 +19,7 @@ struct LambView: View {
     var height: CGFloat
 
     private var image: NSImage? {
-        guard let url = Bundle.module.url(forResource: mood.rawValue, withExtension: "png") else {
+        guard let url = Bundle.resources.url(forResource: mood.rawValue, withExtension: "png") else {
             return nil
         }
         return NSImage(contentsOf: url)

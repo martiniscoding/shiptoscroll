@@ -1,7 +1,46 @@
 # ShipToScroll
 
-Monorepo. The marketing site lives in `web/`. The SwiftUI menu bar app will
-live in `app/`.
+Monorepo. The marketing site lives in `web/`, the SwiftUI menu bar app in
+`app/`.
+
+## The Mac app
+
+```
+app/
+  ShipToScroll.xcodeproj  the app target: Info.plist, entitlements, icon
+  Xcode/                  what the project needs and the sources do not:
+                          Info.plist, entitlements, Assets.xcassets
+  Package.swift           the same sources again, for `swift test` and the
+                          MarkSheet dev tool
+  Sources/ShipToScrollKit every view and every piece of logic
+  Sources/ShipToScroll    four lines that start the app
+  Sources/MarkSheet       dev only: renders brand marks and onboarding
+                          steps to PNG, never shipped
+```
+
+Both build systems compile the same files, so a new source file needs no
+registering in either: the Xcode target uses a synchronised folder group,
+and SwiftPM globs the directory.
+
+```sh
+cd app
+make run       # build with Xcode and launch
+make open      # open the project in Xcode (Previews, debugger)
+make test      # unit tests through SwiftPM
+make shots     # render each onboarding step to .build/step-N.png
+```
+
+`make` sets `DEVELOPER_DIR` itself because the command line still points at
+the Command Line Tools. To make Xcode the default everywhere, once:
+
+```sh
+sudo xcode-select -s /Applications/Xcode.app
+```
+
+The app is ad-hoc signed, which turns the Hardened Runtime off, so builds
+run on this Mac and nowhere else. Signing it properly needs an Apple
+Developer Program membership and a Developer ID certificate; the entitlements
+and the Hardened Runtime setting are already in place for when there is one.
 
 ```
 web/
