@@ -16,7 +16,9 @@ vault is empty, distractions lock again.
 
 - Tagline / hero line: **"Your feed can wait. Ship first."**
 - Hero sub line: "ShipToScroll keeps X, YouTube and Instagram locked on your
-  Mac. Code, push or solve a problem to fill your vault, then scroll guilt-free."
+  Mac. Ship a feature or solve a DSA problem to fill your vault, then scroll
+  guilt-free." Public copy never says "push": a push is how we detect work,
+  not what the user thinks they are doing. Say ship, code, or solve.
 - Positioning: we sell *earning* guilt-free scrolling, not *blocking*. Never
   describe it as "a website blocker". The earn mechanic is the differentiator.
 - Audience (v1): working developers and indie hackers on Mac, especially the
@@ -26,8 +28,11 @@ vault is empty, distractions lock again.
 
 ## 2. Business facts
 
-- Price: **$9 one-time** launch price for the first 100 buyers, then **$15**.
-  **₹399** in India (regional price). No subscription.
+- Price: one-time, per Mac, no subscription. Launch prices for the first
+  100 buyers, with the regular price shown struck through:
+  **1 Mac $6** (was $15, **₹399**), **3 Macs $15** (was $29, **₹999**),
+  **5 Macs $25** (was $45, **₹1,699**). The rupee prices are the regional
+  prices, not a conversion.
 - **7-day free trial**, no card needed. After the trial, the app asks for a
   license key.
 - Payments, taxes and license keys: **Dodo Payments** (merchant of record).
@@ -144,7 +149,8 @@ A single balance of scroll time (in seconds), persisted locally.
     so on any failure, fall back silently to time-based earning, never crash.
 - Never ask for passwords. Only public profile data.
 - HackerRank: time counts, no solve bonus (no public way to check).
-- Ship behind a feature flag `SOLVE_BONUS_ENABLED` (see scope).
+- Ship behind a feature flag: `SOLVE_BONUS_LIVE` on the website
+  (`web/src/config.ts`), the same name in the app (see scope).
 
 ### 4.5 Blocking apps
 - When a blocked app launches (or is running) while the vault is empty,
@@ -167,7 +173,7 @@ A single balance of scroll time (in seconds), persisted locally.
 
 ## 5. Screens
 
-Design screenshots are in `/design`. Match them closely (layout, spacing,
+Design screenshots are in `web/design/`. Match them closely (layout, spacing,
 copy, colours). Sample data in screenshots (repo names, numbers) is
 illustrative; real data comes from the user's Mac.
 
@@ -220,7 +226,7 @@ Steps 2–6 have a progress bar, "Step X of 7", Back and Continue.
 
 ### 5.4 Lock page (on the website)
 `/locked?site=x.com`: lake background, unimpressed lamb, "Your feed can wait.",
-"{site} is locked. Push code, write code or solve a problem to fill your vault.",
+"{site} is locked. Ship a feature or solve a problem to fill your vault.",
 terminal card, "Use an emergency pass" link. noindex.
 
 ---
@@ -297,11 +303,19 @@ from the clock directly).
 ```
 shiptoscroll/            (private repo)
 ├── CLAUDE.md
-├── app/                 SwiftUI Mac app (Xcode project)
-├── web/                 Astro website
-├── design/              screenshots of the designs
-└── assets/              source images (lamb moods, app icon, hero)
+├── app/                 SwiftUI Mac app
+│   ├── ShipToScroll.xcodeproj
+│   ├── Xcode/           Info.plist, entitlements, Assets.xcassets
+│   ├── Package.swift    the same sources, for tests and dev tools
+│   └── Sources/         ShipToScrollKit (everything), ShipToScroll
+│                        (the entry point), MarkSheet (dev only)
+└── web/                 Astro website
+    ├── design/          screenshots of the designs
+    └── src/assets/      source images (lamb moods, app icon, hero)
 ```
+The app keeps its own copy of the shared images in
+`app/Sources/ShipToScrollKit/Resources/`; they must stay identical to the
+ones in `web/src/assets/`.
 Never commit `.dmg` files, certificates, `.env` files or keys.
 
 ---
@@ -312,7 +326,7 @@ Never commit `.dmg` files, certificates, `.env` files or keys.
 push detection, coding-time earning, problem-page time earning, vault with
 daily reset/carryover/limit, site blocking (supported browsers, all-tabs
 sweep, unsupported browsers closed), app blocking, emergency passes,
-onboarding (7 steps; solve-bonus fields shown behind `SOLVE_BONUS_ENABLED`),
+onboarding (7 steps; solve-bonus fields shown behind `SOLVE_BONUS_LIVE`),
 menu bar locked/unlocked, today's summary + ship ratio in the menu, settings,
 notifications, launch at login, quit friction, trial + Dodo license,
 Sparkle updates.

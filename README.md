@@ -102,7 +102,7 @@ That changes, with no other edits:
 | ------- | ------------------------------- | ------------------------------------- |
 | Navbar  | Join the waitlist               | Buy for $6 (secondary) + Download     |
 | Hero    | email form + waitlist note      | Download for Mac + Watch the demo     |
-| Pricing | Join the waitlist on all 3 tiers | Buy for $6 / $10 / $15, one link per tier |
+| Pricing | Join the waitlist on all 3 tiers | Buy for $6 / $15 / $25, one link per tier |
 | Footer  | Join the waitlist               | Download for Mac                      |
 
 `BUY_URL`, `BUY_URL_3` and `BUY_URL_5` must be set first, or the buy
