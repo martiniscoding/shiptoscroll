@@ -182,4 +182,42 @@ final class OnboardingModel: ObservableObject {
     var welcomeBonusText: String {
         String(format: "%d:%02d", welcomeBonusSeconds / 60, welcomeBonusSeconds % 60)
     }
+
+    // The last screen reads back what was chosen, so nothing is a surprise
+    // once the window closes.
+
+    /// "X, YouTube, Instagram, Reddit and the X app"
+    var lockedSummary: String {
+        let names = websites.filter(\.isOn).map(\.name) + blockedApps.filter(\.isOn).map(\.name)
+        return Self.sentence(names, ifEmpty: "Nothing yet")
+    }
+
+    /// "3 repos, 5 coding apps and LeetCode"
+    var earningSummary: String {
+        var parts: [String] = []
+        let repoCount = repos.filter(\.isOn).count
+        if repoCount > 0 { parts.append("\(repoCount) repo\(repoCount == 1 ? "" : "s")") }
+        let appCount = codingApps.filter(\.isOn).count
+        if appCount > 0 { parts.append("\(appCount) coding app\(appCount == 1 ? "" : "s")") }
+        if countProblemTime { parts.append("problem pages") }
+        if !leetCodeUsername.isEmpty { parts.append("LeetCode") }
+        if !codeforcesHandle.isEmpty { parts.append("Codeforces") }
+        return Self.sentence(parts, ifEmpty: "Nothing yet")
+    }
+
+    /// "+15 min per push, +15 min per coding hour, day starts at 4:00 AM"
+    var rulesSummary: String {
+        let hour = dayStartHour % 12 == 0 ? 12 : dayStartHour % 12
+        let suffix = dayStartHour < 12 ? "AM" : "PM"
+        return "+\(minutesPerPush) min per push, +\(minutesPerCodingHour) min per coding hour, day starts at \(hour):00 \(suffix)"
+    }
+
+    /// Joins names the way a person would: "a, b and c".
+    private static func sentence(_ items: [String], ifEmpty fallback: String) -> String {
+        switch items.count {
+        case 0: return fallback
+        case 1: return items[0]
+        default: return items.dropLast().joined(separator: ", ") + " and " + items[items.count - 1]
+        }
+    }
 }

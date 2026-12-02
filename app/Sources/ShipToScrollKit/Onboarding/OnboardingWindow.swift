@@ -21,14 +21,23 @@ struct OnboardingWindow: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 .background(Token.surface)
 
-            CardDivider()
-            footer
+            // The first and last steps are full-bleed: the painting runs to
+            // the bottom of the window and each carries its own buttons and
+            // progress, so the shared footer would cut the artwork off.
+            if !isFullBleed {
+                CardDivider()
+                footer
+            }
         }
         .frame(width: Metrics.windowWidth, height: Metrics.windowHeight)
         .background(Token.surface)
         .environmentObject(model)
         // Finds the NSWindow behind this view and tidies it up (see below).
         .background(WindowConfigurator())
+    }
+
+    private var isFullBleed: Bool {
+        model.step == 1 || model.step == OnboardingModel.totalSteps
     }
 
     /// `@ViewBuilder` lets this switch return seven different view types.
@@ -47,48 +56,30 @@ struct OnboardingWindow: View {
 
     // MARK: Footer
 
-    /// Step 1 is the cover of the flow: it carries its own buttons, so the
-    /// footer shows nothing but centred progress. Steps 2 to 7 get the full
-    /// bar: dashes, "Step X of 7", Back, and Continue.
+    /// Steps 2 to 6: dashes, "Step X of 7", Back, and Continue.
     private var footer: some View {
-        ZStack {
-            if model.step == 1 {
-                ProgressDashes(current: 1, total: OnboardingModel.totalSteps)
-            } else {
-                HStack(spacing: 16) {
-                    ProgressDashes(current: model.step, total: OnboardingModel.totalSteps)
+        HStack(spacing: 16) {
+            ProgressDashes(current: model.step, total: OnboardingModel.totalSteps)
 
-                    Text("Step \(model.step) of \(OnboardingModel.totalSteps)")
-                        .font(.system(size: 13))
-                        .foregroundStyle(Token.muted)
+            Text("Step \(model.step) of \(OnboardingModel.totalSteps)")
+                .font(.system(size: 13))
+                .foregroundStyle(Token.muted)
 
-                    Spacer()
+            Spacer()
 
-                    SecondaryButton(title: "Back") { model.back() }
+            SecondaryButton(title: "Back") { model.back() }
 
-                    // Step 4 is the only skippable one (CLAUDE.md 5.1).
-                    if model.step == 4 {
-                        LinkButton(title: "Skip", underlined: false) { model.next() }
-                            .padding(.horizontal, 4)
-                    }
-
-                    if model.step < OnboardingModel.totalSteps {
-                        PrimaryButton(title: "Continue") { model.next() }
-                    } else {
-                        PrimaryButton(title: "Finish") { finish() }
-                    }
-                }
+            // Step 4 is the only skippable one (CLAUDE.md 5.1).
+            if model.step == 4 {
+                LinkButton(title: "Skip", underlined: false) { model.next() }
+                    .padding(.horizontal, 4)
             }
+
+            PrimaryButton(title: "Continue") { model.next() }
         }
         .padding(.horizontal, Metrics.gutter)
         .frame(height: 72)
         .background(Token.surface)
-    }
-
-    /// Onboarding is the only window in this build, so finishing closes it.
-    /// Once the menu bar app exists this hands over to it instead.
-    private func finish() {
-        NSApp.keyWindow?.close()
     }
 }
 
