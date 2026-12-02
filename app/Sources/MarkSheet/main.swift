@@ -44,12 +44,17 @@ func render() {
 
     // `MarkSheet out.png` draws the contact sheet.
     // `MarkSheet out.png step 3` draws onboarding step 3.
+    // `MarkSheet out.png dash week` draws the dashboard.
     // `MarkSheet out.png leetcode twitch` draws those marks, large.
     let rest = Array(CommandLine.arguments.dropFirst(2))
     let renderer: ImageRenderer<AnyView>
 
     if rest.first == "step", let number = rest.dropFirst().first.flatMap(Int.init) {
         renderer = ImageRenderer(content: AnyView(OnboardingPreview(step: number)))
+    } else if rest.first == "dash" {
+        // `MarkSheet out.png dash week` draws the dashboard for that range.
+        let range = rest.dropFirst().first ?? "week"
+        renderer = ImageRenderer(content: AnyView(DashboardPreview(range: range)))
     } else {
         let wanted = rest.compactMap { BrandMark(rawValue: $0) }
         let sheet = wanted.isEmpty ? Sheet() : Sheet(marks: wanted, size: 160)

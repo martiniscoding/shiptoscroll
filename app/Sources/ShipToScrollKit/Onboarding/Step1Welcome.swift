@@ -15,10 +15,7 @@ struct Step1Welcome: View {
         VStack(spacing: 0) {
             Spacer(minLength: 0)
 
-            Image("lamb-calm", bundle: .module)
-                .resizable()
-                .scaledToFit()
-                .frame(height: 150)
+            LambView(mood: .calm, height: 150)
 
             Text("Your feed can wait.\nShip first.")
                 .font(Fonts.display(44))

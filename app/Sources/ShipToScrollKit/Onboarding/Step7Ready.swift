@@ -11,10 +11,7 @@ struct Step7Ready: View {
         VStack(spacing: 0) {
             Spacer(minLength: 0)
 
-            Image("lamb-celebrating", bundle: .module)
-                .resizable()
-                .scaledToFit()
-                .frame(height: 150)
+            LambView(mood: .celebrating, height: 150)
 
             Text("You're set up.\nGo ship something.")
                 .font(Fonts.display(40))
