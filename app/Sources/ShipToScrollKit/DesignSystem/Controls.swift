@@ -138,14 +138,18 @@ struct CheckBox: View {
 struct CheckCard: View {
     let title: String
     @Binding var isOn: Bool
+    var logo: Logo? = nil
     var height: CGFloat = 48
 
     var body: some View {
         Button {
             isOn.toggle()
         } label: {
-            HStack(spacing: 10) {
+            HStack(spacing: 9) {
                 CheckBox(isOn: isOn)
+                if let logo {
+                    LogoView(logo: logo, size: 18)
+                }
                 Text(title)
                     .font(.system(size: 14))
                     .foregroundStyle(Token.ink)
@@ -171,13 +175,17 @@ struct CheckCard: View {
 struct CheckChip: View {
     let title: String
     @Binding var isOn: Bool
+    var logo: Logo? = nil
 
     var body: some View {
         Button {
             isOn.toggle()
         } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: 7) {
                 CheckBox(isOn: isOn, size: 16)
+                if let logo {
+                    LogoView(logo: logo, size: 17)
+                }
                 Text(title)
                     .font(.system(size: 14))
                     .foregroundStyle(Token.ink)
@@ -222,12 +230,16 @@ struct CardDivider: View {
 struct CardRow<Trailing: View>: View {
     let title: String
     var subtitle: String? = nil
+    var logo: Logo? = nil
     var titleFont: Font = .system(size: 14)
     var minHeight: CGFloat = Metrics.rowHeight
     @ViewBuilder var trailing: Trailing
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 11) {
+            if let logo {
+                LogoView(logo: logo, size: 20)
+            }
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(titleFont)

@@ -10,7 +10,7 @@ import CoreText
 /// macOS does not ship either custom font, so we register the .ttf files that
 /// live in Resources/fonts at launch. `CTFontManagerRegisterFontsForURL` adds a
 /// font to this process only; nothing is installed on the user's Mac.
-enum Fonts {
+public enum Fonts {
     /// Set to false if a font file is missing, so the views fall back to a
     /// system equivalent instead of silently rendering in the default font.
     private(set) static var serifAvailable = false
@@ -20,7 +20,7 @@ enum Fonts {
     static let monoName = "JetBrains Mono"
 
     /// Call once, before the first window appears.
-    static func registerBundledFonts() {
+    public static func registerBundledFonts() {
         serifAvailable = register("InstrumentSerif-Regular")
         monoAvailable = register("JetBrainsMono")
     }

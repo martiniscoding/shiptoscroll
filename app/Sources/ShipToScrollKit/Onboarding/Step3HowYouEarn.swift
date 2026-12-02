@@ -71,7 +71,7 @@ struct Step3HowYouEarn: View {
                 // Wraps to a second line once the chips outgrow the window.
                 FlowLayout(spacing: 10) {
                     ForEach($model.codingApps) { $app in
-                        CheckChip(title: app.name, isOn: $app.isOn)
+                        CheckChip(title: app.name, isOn: $app.isOn, logo: app.logo)
                     }
                     DashedButton(title: "Add app…", capsule: true) {
                         // File picker arrives with the activity tracker.

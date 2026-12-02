@@ -20,8 +20,25 @@ cp "$BUILD/ShipToScroll" "$APP/Contents/MacOS/ShipToScroll"
 
 # SwiftPM puts resources in a .bundle next to the binary; it has to travel
 # with it, because Bundle.module looks for it beside the executable.
-if [ -d "$BUILD/ShipToScroll_ShipToScroll.bundle" ]; then
-  cp -R "$BUILD/ShipToScroll_ShipToScroll.bundle" "$APP/Contents/MacOS/"
+for resource_bundle in "$BUILD"/*.bundle; do
+  [ -d "$resource_bundle" ] && cp -R "$resource_bundle" "$APP/Contents/MacOS/"
+done
+
+# Build the Dock / Finder icon from the lamb. iconutil wants a folder of
+# PNGs at the sizes macOS asks for, which sips resizes for us.
+ICON_SRC="$ROOT/Sources/ShipToScrollKit/Resources/app-icon.png"
+if [ -f "$ICON_SRC" ]; then
+  ICONSET="$(mktemp -d)/AppIcon.iconset"
+  mkdir -p "$ICONSET"
+  for size in 16 32 64 128 256 512 1024; do
+    sips -z $size $size "$ICON_SRC" --out "$ICONSET/icon_${size}x${size}.png" >/dev/null 2>&1
+  done
+  # The @2x names are the same images one size up.
+  for size in 16 32 128 256 512; do
+    cp "$ICONSET/icon_$((size * 2))x$((size * 2)).png" "$ICONSET/icon_${size}x${size}@2x.png" 2>/dev/null || true
+  done
+  rm -f "$ICONSET/icon_64x64.png" "$ICONSET/icon_1024x1024.png"
+  iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns" >/dev/null 2>&1 || true
 fi
 
 cat > "$APP/Contents/Info.plist" <<PLIST
@@ -30,6 +47,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <plist version="1.0">
 <dict>
   <key>CFBundleExecutable</key><string>ShipToScroll</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundleIdentifier</key><string>com.shiptoscroll.app</string>
   <key>CFBundleName</key><string>ShipToScroll</string>
   <key>CFBundleDisplayName</key><string>ShipToScroll</string>

@@ -50,12 +50,14 @@ struct Step4ProblemSolving: View {
                 Card {
                     profileRow(
                         service: "LeetCode",
+                        logo: .mark(.leetcode),
                         placeholder: "Your username",
                         text: $model.leetCodeUsername
                     )
                     CardDivider()
                     profileRow(
                         service: "Codeforces",
+                        logo: .mark(.codeforces),
                         placeholder: "Your handle",
                         text: $model.codeforcesHandle
                     )
@@ -63,10 +65,13 @@ struct Step4ProblemSolving: View {
                     // HackerRank has no public way to check solved problems,
                     // so it earns time but never the bonus (CLAUDE.md 4.4).
                     HStack(spacing: 12) {
-                        Text("HackerRank")
-                            .font(.system(size: 14))
-                            .foregroundStyle(Token.ink)
-                            .frame(width: 110, alignment: .leading)
+                        HStack(spacing: 9) {
+                            LogoView(logo: .mark(.hackerrank), size: 20)
+                            Text("HackerRank")
+                                .font(.system(size: 14))
+                                .foregroundStyle(Token.ink)
+                        }
+                        .frame(width: 140, alignment: .leading)
                         Text("Time counts. The solve bonus isn't available yet.")
                             .font(.system(size: 13))
                             .foregroundStyle(Token.muted)
@@ -90,12 +95,15 @@ struct Step4ProblemSolving: View {
     /// One service row: name, the field for the handle, and Connect. Connect
     /// will verify the profile exists before saving it; that check belongs to
     /// the solve-bonus work, so for now it is only the shape.
-    private func profileRow(service: String, placeholder: String, text: Binding<String>) -> some View {
+    private func profileRow(service: String, logo: Logo, placeholder: String, text: Binding<String>) -> some View {
         HStack(spacing: 12) {
-            Text(service)
-                .font(.system(size: 14))
-                .foregroundStyle(Token.ink)
-                .frame(width: 110, alignment: .leading)
+            HStack(spacing: 9) {
+                LogoView(logo: logo, size: 20)
+                Text(service)
+                    .font(.system(size: 14))
+                    .foregroundStyle(Token.ink)
+            }
+            .frame(width: 140, alignment: .leading)
             FieldBox(placeholder: placeholder, text: text)
             SecondaryButton(title: "Connect") {}
         }

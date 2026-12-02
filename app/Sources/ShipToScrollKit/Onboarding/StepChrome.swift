@@ -73,7 +73,7 @@ struct ChoiceGrid: View {
             // Indices rather than the elements themselves, so each card can
             // bind straight into the array and toggle it in place.
             ForEach($choices) { $choice in
-                CheckCard(title: choice.name, isOn: $choice.isOn)
+                CheckCard(title: choice.name, isOn: $choice.isOn, logo: choice.logo)
             }
         }
     }

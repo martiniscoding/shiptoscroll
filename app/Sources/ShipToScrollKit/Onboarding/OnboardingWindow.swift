@@ -5,7 +5,15 @@ import AppKit
 /// underneath. Only the body of the step changes between screens, so spacing
 /// and the footer stay identical throughout.
 struct OnboardingWindow: View {
-    @StateObject private var model = OnboardingModel()
+    @StateObject private var model: OnboardingModel
+
+    /// `initialStep` only exists so the snapshot tool can open the window on
+    /// a given step; the app always starts at 1.
+    init(initialStep: Int = 1) {
+        let model = OnboardingModel()
+        model.step = initialStep
+        _model = StateObject(wrappedValue: model)
+    }
 
     var body: some View {
         VStack(spacing: 0) {

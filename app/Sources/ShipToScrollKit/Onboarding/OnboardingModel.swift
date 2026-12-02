@@ -35,26 +35,31 @@ final class OnboardingModel: ObservableObject {
         let id = UUID()
         var name: String
         var isOn: Bool
+        /// The mark shown beside the name. Repos have none: they are the
+        /// user's own folders, not a brand.
+        var logo: Logo? = nil
     }
 
     @Published var websites: [Choice] = [
-        .init(name: "X", isOn: true),
-        .init(name: "YouTube", isOn: true),
-        .init(name: "Instagram", isOn: true),
-        .init(name: "Reddit", isOn: true),
-        .init(name: "LinkedIn", isOn: false),
-        .init(name: "Facebook", isOn: false),
-        .init(name: "Netflix", isOn: false),
-        .init(name: "Twitch", isOn: false),
-        .init(name: "Hacker News", isOn: false),
+        .init(name: "X", isOn: true, logo: .mark(.x)),
+        .init(name: "YouTube", isOn: true, logo: .mark(.youtube)),
+        .init(name: "Instagram", isOn: true, logo: .mark(.instagram)),
+        .init(name: "Reddit", isOn: true, logo: .mark(.reddit)),
+        .init(name: "LinkedIn", isOn: false, logo: .mark(.linkedin)),
+        .init(name: "Facebook", isOn: false, logo: .mark(.facebook)),
+        .init(name: "Netflix", isOn: false, logo: .mark(.netflix)),
+        .init(name: "Twitch", isOn: false, logo: .mark(.twitch)),
+        .init(name: "Hacker News", isOn: false, logo: .mark(.hackerNews)),
     ]
 
     /// What the user types into "Add a site" before pressing Add.
     @Published var newSite = ""
 
     @Published var blockedApps: [Choice] = [
-        .init(name: "X app", isOn: true),
-        .init(name: "Discord", isOn: false),
+        .init(name: "X app", isOn: true,
+              logo: .app("maccatalyst.com.atebits.Tweetie2", fallback: .x)),
+        .init(name: "Discord", isOn: false,
+              logo: .app("com.hnc.Discord", fallback: .discord)),
     ]
 
     /// Adds a typed domain to the list, already ticked. Trims whitespace and
@@ -66,6 +71,7 @@ final class OnboardingModel: ObservableObject {
             newSite = ""
             return
         }
+        // A site the user typed has no mark of its own.
         websites.append(.init(name: name, isOn: true))
         newSite = ""
     }
@@ -80,12 +86,19 @@ final class OnboardingModel: ObservableObject {
         .init(name: "api-server", isOn: true),
     ]
 
+    /// Bundle IDs verified against a real Mac; the drawn mark is only used
+    /// when that app is not installed.
     @Published var codingApps: [Choice] = [
-        .init(name: "VS Code", isOn: true),
-        .init(name: "Cursor", isOn: true),
-        .init(name: "Xcode", isOn: true),
-        .init(name: "Terminal", isOn: true),
-        .init(name: "Warp", isOn: true),
+        .init(name: "VS Code", isOn: true,
+              logo: .app("com.microsoft.VSCode", fallback: .vscode)),
+        .init(name: "Cursor", isOn: true,
+              logo: .app("com.todesktop.230313mzl4w4u92", fallback: .cursor)),
+        .init(name: "Xcode", isOn: true,
+              logo: .app("com.apple.dt.Xcode", fallback: .xcode)),
+        .init(name: "Terminal", isOn: true,
+              logo: .app("com.apple.Terminal", fallback: .terminal)),
+        .init(name: "Warp", isOn: true,
+              logo: .app("dev.warp.Warp-Stable", "dev.warp.Warp", fallback: .warp)),
     ]
 
     // MARK: Step 4, problem solving
@@ -139,12 +152,16 @@ final class OnboardingModel: ObservableObject {
         let id = UUID()
         var name: String
         var allowed: Bool
+        var logo: Logo
     }
 
     @Published var browsers: [Browser] = [
-        .init(name: "Safari", allowed: true),
-        .init(name: "Google Chrome", allowed: false),
-        .init(name: "Arc", allowed: false),
+        .init(name: "Safari", allowed: true,
+              logo: .app("com.apple.Safari", fallback: .safari)),
+        .init(name: "Google Chrome", allowed: false,
+              logo: .app("com.google.Chrome", fallback: .chrome)),
+        .init(name: "Arc", allowed: false,
+              logo: .app("company.thebrowser.Browser", fallback: .arc)),
     ]
 
     @Published var notificationsAllowed = false

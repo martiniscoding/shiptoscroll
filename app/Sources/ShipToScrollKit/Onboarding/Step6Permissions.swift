@@ -23,7 +23,7 @@ struct Step6Permissions: View {
 
                 Card {
                     ForEach(Array(model.browsers.enumerated()), id: \.element.id) { index, browser in
-                        CardRow(title: browser.name, minHeight: 52) {
+                        CardRow(title: browser.name, logo: browser.logo, minHeight: 52) {
                             if browser.allowed {
                                 // Granted: a quiet confirmation, no button to
                                 // press a second time.

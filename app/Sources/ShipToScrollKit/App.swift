@@ -4,17 +4,16 @@ import AppKit
 /// Entry point. For now the app is the onboarding window and nothing else;
 /// the MenuBarExtra and the vault come next, at which point this file decides
 /// between showing onboarding and going straight to the menu bar.
-@main
-struct ShipToScrollApp: App {
+public struct ShipToScrollApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
 
-    init() {
+    public init() {
         // Instrument Serif and JetBrains Mono ship inside the app bundle and
         // have to be registered before any view asks for them.
         Fonts.registerBundledFonts()
     }
 
-    var body: some Scene {
+    public var body: some Scene {
         Window("ShipToScroll", id: "onboarding") {
             OnboardingWindow()
         }

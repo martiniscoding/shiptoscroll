@@ -34,7 +34,7 @@ struct Step2WhatToLock: View {
 
                 HStack(spacing: 10) {
                     ForEach($model.blockedApps) { $app in
-                        CheckCard(title: app.name, isOn: $app.isOn)
+                        CheckCard(title: app.name, isOn: $app.isOn, logo: app.logo)
                     }
                     DashedButton(title: "Choose another app…") {
                         // The /Applications picker lands with the app blocker.
