@@ -55,12 +55,22 @@ A single balance of scroll time (in seconds), persisted locally.
    - Time on problem pages of LeetCode, HackerRank, Codeforces earns at the
      same rate as coding (15 min/hour). Only problem pages count
      (e.g. `leetcode.com/problems/...`), not discussion feeds or leaderboards.
+     Thinking away from the keyboard still counts here (see the thinking-time
+     rule below).
    - **Solve bonus:** each *newly* solved LeetCode or Codeforces problem adds
      **+15 min** (see 4.4). Each problem counts once, ever.
 
 **Rules for earning:**
 - "Active" = keyboard or mouse input in the last **60 seconds** (system-wide
   idle time). Idle time never earns.
+- **Thinking time on problem pages:** solving a DSA problem is mostly reading
+  and thinking away from the keyboard, so the 60-second rule would cut the
+  user off mid-thought. On a problem page only, the idle threshold is
+  **5 minutes** instead (configurable: 2 / 5 / 10 min, or off = the usual
+  60 s). To stop an abandoned tab from farming time, at most **20 minutes**
+  of one visit may be earned while idle; after that the page earns nothing
+  until there is input again. The grace ends at once on a tab change, an app
+  switch, sleep or screen lock, and never applies to coding apps.
 - Only the **frontmost** app (or the **active tab** of the frontmost browser)
   can earn. **One source at a time**, never double counting.
 - A background tab or a window off to the side earns nothing.
@@ -94,7 +104,7 @@ A single balance of scroll time (in seconds), persisted locally.
   time above a small threshold, or a solve).
 - All numbers above are defaults and must be adjustable in Settings
   (minutes per push, minutes per coding hour, daily limit, day start,
-  carryover, passes per month).
+  carryover, passes per month, thinking time on problem pages).
 
 ---
 
@@ -115,7 +125,9 @@ A single balance of scroll time (in seconds), persisted locally.
 - `NSWorkspace` for the frontmost app and app-switch notifications.
 - Idle time via `CGEventSource.secondsSinceLastEventType(.combinedSessionState, ...)`.
 - A timer ticks every few seconds; if frontmost app's bundle ID is in the
-  coding-apps list and idle < 60 s, accrue time.
+  coding-apps list and idle < 60 s, accrue time. For a problem page the
+  threshold is the thinking-time one (default 5 min) with its 20-minute cap
+  per visit, tracked per visit so a tab change resets it.
 - Default coding apps: detect which are installed and pre-select them
   (VS Code, Cursor, Zed, Xcode, JetBrains IDEs, Terminal, iTerm2, Warp,
   Ghostty). **Verify bundle IDs on a real machine; don't trust guesses.**
