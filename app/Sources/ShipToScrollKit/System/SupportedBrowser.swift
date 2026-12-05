@@ -8,7 +8,7 @@ import AppKit
 /// and everything Chromium-based (Chrome, Brave, Edge, Arc) answers the same
 /// Chrome dictionary. Firefox has no AppleScript support at all, which is why
 /// it is handled as a blocked *app* instead (section 4.3).
-public enum Browser: String, CaseIterable, Sendable {
+public enum SupportedBrowser: String, CaseIterable, Sendable {
     case safari
     case chrome
     case brave
@@ -29,7 +29,7 @@ public enum Browser: String, CaseIterable, Sendable {
         switch self {
         case .safari: return "Safari"
         case .chrome: return "Google Chrome"
-        case .brave:  return "Brave Browser"
+        case .brave:  return "Brave SupportedBrowser"
         case .edge:   return "Microsoft Edge"
         case .arc:    return "Arc"
         }
@@ -48,12 +48,12 @@ public enum Browser: String, CaseIterable, Sendable {
         !NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).isEmpty
     }
 
-    public static var installed: [Browser] { allCases.filter(\.isInstalled) }
+    public static var installed: [SupportedBrowser] { allCases.filter(\.isInstalled) }
 }
 
 /// One tab, as the browser reported it.
 public struct BrowserTab: Equatable, Sendable {
-    public let browser: Browser
+    public let browser: SupportedBrowser
     public let windowIndex: Int
     public let tabIndex: Int
     /// The tab the user sees in that window.

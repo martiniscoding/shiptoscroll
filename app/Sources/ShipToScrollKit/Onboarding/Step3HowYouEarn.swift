@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 
 /// Step 3: where vault time comes from. Repos are watched locally through
 /// their reflogs and coding apps are matched by bundle ID, so the subtitle
@@ -25,9 +26,7 @@ struct Step3HowYouEarn: View {
                     Text(model.codeFolder)
                         .font(Fonts.mono(12.5))
                         .foregroundStyle(Token.muted)
-                    SecondaryButton(title: "Change folder") {
-                        // Folder picker arrives with the real repo scan.
-                    }
+                    SecondaryButton(title: "Change folder") { chooseFolder() }
                 }
 
                 Card {
@@ -81,6 +80,19 @@ struct Step3HowYouEarn: View {
 
             Spacer(minLength: 0)
         }
+    }
+
+    /// Picks the folder to scan for git repos, then rescans.
+    private func chooseFolder() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = false
+        panel.directoryURL = URL(fileURLWithPath:
+            NSString(string: model.codeFolder).expandingTildeInPath)
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        model.codeFolder = url.path.replacingOccurrences(of: NSHomeDirectory(), with: "~")
+        model.rescanRepos()
     }
 }
 

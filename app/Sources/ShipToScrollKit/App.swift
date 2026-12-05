@@ -1,11 +1,14 @@
 import SwiftUI
 import AppKit
 
-/// Entry point. For now the app is the onboarding window and nothing else;
-/// the MenuBarExtra and the vault come next, at which point this file decides
-/// between showing onboarding and going straight to the menu bar.
+/// Entry point.
+///
+/// The app is a menu bar app (CLAUDE.md section 4.6): no Dock icon, no main
+/// window. Onboarding opens once on first launch and the windows are opened
+/// from the menu after that.
 public struct ShipToScrollApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
+    @StateObject private var coordinator = Coordinator()
 
     public init() {
         // Instrument Serif and JetBrains Mono ship inside the app bundle and
@@ -14,17 +17,29 @@ public struct ShipToScrollApp: App {
     }
 
     public var body: some Scene {
+        // The menu bar itself. `.menuBarExtraStyle(.window)` gives us a panel
+        // we can lay out freely rather than a list of menu items.
+        MenuBarExtra {
+            MenuBarView(coordinator: coordinator)
+        } label: {
+            MenuBarLabel(coordinator: coordinator)
+        }
+        .menuBarExtraStyle(.window)
+
         Window("ShipToScroll", id: "onboarding") {
             OnboardingWindow()
-                .modifier(LaunchRouter())
+                .environmentObject(coordinator)
+                .modifier(LaunchRouter(coordinator: coordinator))
         }
-        // The window is a fixed 760x640, so it should not be resizable and
-        // should not get the usual New Window / zoom commands.
         .windowResizability(.contentSize)
         .commandsRemoved()
 
-        // The dashboard (CLAUDE.md 5.3). It opens from the menu bar later;
-        // for now `make dash-run` launches straight into it.
+        Window("Settings", id: "settings") {
+            SettingsWindow(coordinator: coordinator)
+        }
+        .windowResizability(.contentSize)
+        .commandsRemoved()
+
         Window("Your week", id: "dashboard") {
             DashboardWindow()
         }
@@ -33,34 +48,54 @@ public struct ShipToScrollApp: App {
     }
 }
 
-/// Lets a developer launch the app straight into the dashboard with
-/// `ShipToScroll --dashboard`, instead of clicking through onboarding every
-/// time. With no flag it does nothing at all.
+/// Decides what happens on launch: onboarding the first time, straight to
+/// the menu bar afterwards. Also honours `--dashboard` for development.
 private struct LaunchRouter: ViewModifier {
+    @ObservedObject var coordinator: Coordinator
     @Environment(\.openWindow) private var openWindow
 
     func body(content: Content) -> some View {
         content.onAppear {
-            guard CommandLine.arguments.contains("--dashboard") else { return }
-            openWindow(id: "dashboard")
-            // Close onboarding on the next pass, once the other window exists,
-            // so the app is never left with no windows at all.
-            DispatchQueue.main.async {
-                NSApp.windows.first { $0.identifier?.rawValue.contains("onboarding") == true }?.close()
+            if CommandLine.arguments.contains("--dashboard") {
+                openWindow(id: "dashboard")
+                closeOnboarding()
+                return
             }
+
+            if coordinator.store.state.hasFinishedOnboarding {
+                // Nothing to show: become a menu bar app and get to work.
+                closeOnboarding()
+                NSApp.setActivationPolicy(.accessory)
+                coordinator.start()
+            } else {
+                NSApp.setActivationPolicy(.regular)
+                NSApp.activate(ignoringOtherApps: true)
+            }
+        }
+    }
+
+    private func closeOnboarding() {
+        DispatchQueue.main.async {
+            NSApp.windows
+                .first { $0.identifier?.rawValue.contains("onboarding") == true }?
+                .close()
         }
     }
 }
 
-/// Small delegate for the things SwiftUI's App has no hook for: bringing the
-/// window to the front on launch, and quitting when it closes.
+/// The small things SwiftUI's App has no hook for.
 final class AppDelegate: NSObject, NSApplicationDelegate {
+
     func applicationDidFinishLaunching(_ notification: Notification) {
-        NSApp.setActivationPolicy(.regular)
-        NSApp.activate(ignoringOtherApps: true)
+        // Activation policy is set by LaunchRouter once it knows whether
+        // onboarding is needed; starting as .accessory avoids a Dock icon
+        // flashing up for returning users.
+        NSApp.setActivationPolicy(.accessory)
     }
 
+    /// A menu bar app must not quit when its last window closes: closing
+    /// Settings is not quitting.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
-        true
+        false
     }
 }

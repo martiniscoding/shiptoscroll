@@ -30,7 +30,7 @@ public final class BrowserMonitor: @unchecked Sendable {
     private static let notRunning = -600
 
     private let queue = DispatchQueue(label: "com.shiptoscroll.browser", qos: .utility)
-    private var inFlight: Set<Browser> = []
+    private var inFlight: Set<SupportedBrowser> = []
     private let lock = NSLock()
 
     public init() {}
@@ -42,7 +42,7 @@ public final class BrowserMonitor: @unchecked Sendable {
     /// Returns an empty array when the browser is not running, has no
     /// windows, or has not been allowed yet: callers treat all three the
     /// same way, which is to say they do nothing.
-    public func tabs(of browser: Browser) -> [BrowserTab] {
+    public func tabs(of browser: SupportedBrowser) -> [BrowserTab] {
         guard browser.isRunning else { return [] }
         guard let text = run(script: tabsScript(for: browser), browser: browser) else { return [] }
         return parse(text, browser: browser)
@@ -50,7 +50,7 @@ public final class BrowserMonitor: @unchecked Sendable {
 
     /// The URL the user is looking at in the frontmost browser window, which
     /// is what the earning tick asks about (CLAUDE.md section 4.2).
-    public func activeTabURL(of browser: Browser) -> String? {
+    public func activeTabURL(of browser: SupportedBrowser) -> String? {
         tabs(of: browser).first { $0.isActive && $0.windowIndex == 1 }?.url
     }
 
@@ -60,7 +60,7 @@ public final class BrowserMonitor: @unchecked Sendable {
     /// that are not frontmost so a blocked site parked on a second monitor
     /// still burns the vault (CLAUDE.md section 3.1).
     public func visibleTabs() -> [BrowserTab] {
-        Browser.allCases.flatMap { browser -> [BrowserTab] in
+        SupportedBrowser.allCases.flatMap { browser -> [BrowserTab] in
             guard browser.isInstalled, browser.isRunning else { return [] }
             return tabs(of: browser).filter { $0.isActive && !$0.isMinimized }
         }
@@ -69,7 +69,7 @@ public final class BrowserMonitor: @unchecked Sendable {
     /// Every tab everywhere, for the all-tabs sweep that runs while locked
     /// and kills background tabs and picture-in-picture video.
     public func allTabs() -> [BrowserTab] {
-        Browser.allCases.flatMap { browser -> [BrowserTab] in
+        SupportedBrowser.allCases.flatMap { browser -> [BrowserTab] in
             guard browser.isInstalled, browser.isRunning else { return [] }
             return tabs(of: browser)
         }
@@ -98,7 +98,7 @@ public final class BrowserMonitor: @unchecked Sendable {
     /// blocked site in one is invisible to us. The spec's answer is to close
     /// them while locked rather than pretend we can see them
     /// (CLAUDE.md section 4.3).
-    public func closePrivateWindows(of browser: Browser) {
+    public func closePrivateWindows(of browser: SupportedBrowser) {
         guard browser.isRunning else { return }
         let script: String
         if browser.isSafariDialect {
@@ -133,7 +133,7 @@ public final class BrowserMonitor: @unchecked Sendable {
     /// Asks the browser a harmless question to find out whether automation
     /// has been allowed. Running this is what makes macOS show the prompt in
     /// the first place, so onboarding calls it behind the Allow button.
-    public func permission(for browser: Browser) -> Permission {
+    public func permission(for browser: SupportedBrowser) -> Permission {
         guard browser.isRunning else { return .unknown }
         var error: NSDictionary?
         let script = NSAppleScript(source: "tell application \"\(browser.name)\" to count windows")
@@ -156,7 +156,7 @@ public final class BrowserMonitor: @unchecked Sendable {
     /// `inFlight` is the guard that keeps a wedged browser from wedging us:
     /// if the previous query to this browser has not come back, we skip this
     /// one instead of queueing behind it.
-    private func run(script: String, browser: Browser) -> String? {
+    private func run(script: String, browser: SupportedBrowser) -> String? {
         lock.lock()
         if inFlight.contains(browser) { lock.unlock(); return nil }
         inFlight.insert(browser)
@@ -187,7 +187,7 @@ public final class BrowserMonitor: @unchecked Sendable {
     /// Inside one, the word `tab` means the browser's tab class rather than
     /// the tab character, so writing `& tab &` there silently emits the
     /// three letters "tab" and the parser below sees one field.
-    private func tabsScript(for browser: Browser) -> String {
+    private func tabsScript(for browser: SupportedBrowser) -> String {
         if browser.isSafariDialect {
             return """
             set out to ""
@@ -243,7 +243,7 @@ public final class BrowserMonitor: @unchecked Sendable {
         """
     }
 
-    private func parse(_ text: String, browser: Browser) -> [BrowserTab] {
+    private func parse(_ text: String, browser: SupportedBrowser) -> [BrowserTab] {
         text.split(separator: "\n").compactMap { line in
             let f = line.components(separatedBy: "\t")
             guard f.count >= 5,

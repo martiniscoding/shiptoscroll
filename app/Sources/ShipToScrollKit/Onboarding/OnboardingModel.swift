@@ -38,28 +38,41 @@ final class OnboardingModel: ObservableObject {
         /// The mark shown beside the name. Repos have none: they are the
         /// user's own folders, not a brand.
         var logo: Logo? = nil
+        /// What this choice means to the engine: an app bundle ID or a site
+        /// domain. Repos carry none; they are handled by path instead.
+        var target: Target? = nil
+        /// For repos: the folder on disk.
+        var path: String? = nil
     }
 
     @Published var websites: [Choice] = [
-        .init(name: "X", isOn: true, logo: .mark(.x)),
-        .init(name: "YouTube", isOn: true, logo: .mark(.youtube)),
-        .init(name: "Instagram", isOn: true, logo: .mark(.instagram)),
-        .init(name: "Reddit", isOn: true, logo: .mark(.reddit)),
-        .init(name: "LinkedIn", isOn: false, logo: .mark(.linkedin)),
-        .init(name: "Facebook", isOn: false, logo: .mark(.facebook)),
-        .init(name: "Netflix", isOn: false, logo: .mark(.netflix)),
-        .init(name: "Twitch", isOn: false, logo: .mark(.twitch)),
-        .init(name: "Hacker News", isOn: false, logo: .mark(.hackerNews)),
+        site("X", "x.com", on: true, mark: .x),
+        site("YouTube", "youtube.com", on: true, mark: .youtube),
+        site("Instagram", "instagram.com", on: true, mark: .instagram),
+        site("Reddit", "reddit.com", on: true, mark: .reddit),
+        site("LinkedIn", "linkedin.com", on: false, mark: .linkedin),
+        site("Facebook", "facebook.com", on: false, mark: .facebook),
+        site("Netflix", "netflix.com", on: false, mark: .netflix),
+        site("Twitch", "twitch.tv", on: false, mark: .twitch),
+        site("Hacker News", "news.ycombinator.com", on: false, mark: .hackerNews),
     ]
+
+    /// Builds one site row with the domain the engine will actually match.
+    static func site(_ name: String, _ domain: String, on: Bool, mark: BrandMark) -> Choice {
+        Choice(name: name, isOn: on, logo: .mark(mark),
+               target: .site(domain: domain, pathPrefix: nil, name: name))
+    }
 
     /// What the user types into "Add a site" before pressing Add.
     @Published var newSite = ""
 
     @Published var blockedApps: [Choice] = [
         .init(name: "X app", isOn: true,
-              logo: .app("maccatalyst.com.atebits.Tweetie2", fallback: .x)),
+              logo: .app("maccatalyst.com.atebits.Tweetie2", fallback: .x),
+              target: .app(bundleID: "maccatalyst.com.atebits.Tweetie2", name: "X app")),
         .init(name: "Discord", isOn: false,
-              logo: .app("com.hnc.Discord", fallback: .discord)),
+              logo: .app("com.hnc.Discord", fallback: .discord),
+              target: .app(bundleID: "com.hnc.Discord", name: "Discord")),
     ]
 
     /// Adds a typed domain to the list, already ticked. Trims whitespace and
@@ -72,7 +85,8 @@ final class OnboardingModel: ObservableObject {
             return
         }
         // A site the user typed has no mark of its own.
-        websites.append(.init(name: name, isOn: true))
+        guard let target = Target.site(fromUserInput: name) else { return }
+        websites.append(.init(name: target.name, isOn: true, target: target))
         newSite = ""
     }
 
@@ -130,20 +144,6 @@ final class OnboardingModel: ObservableObject {
 
     /// Hour of the day the vault refreshes, 0...23. Default 4 AM.
     @Published var dayStartHour = 4
-
-    enum Carryover: Hashable, CaseIterable {
-        case none, thirtyMinutes, oneHour
-
-        var label: String {
-            switch self {
-            case .none: return "Nothing"
-            case .thirtyMinutes: return "Up to 30 min"
-            case .oneHour: return "Up to 1 hour"
-            }
-        }
-    }
-
-    @Published var carryover: Carryover = .thirtyMinutes
 
     // MARK: Step 6, permissions
 

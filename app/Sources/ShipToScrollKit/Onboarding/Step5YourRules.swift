@@ -52,13 +52,6 @@ struct Step5YourRules: View {
                     ) {
                         MenuField(selection: $model.dayStartHour, options: dayStartOptions)
                     }
-                    CardDivider()
-                    CardRow(title: "Unused time that carries over") {
-                        MenuField(
-                            selection: $model.carryover,
-                            options: OnboardingModel.Carryover.allCases.map { ($0, $0.label) }
-                        )
-                    }
                 }
             }
 

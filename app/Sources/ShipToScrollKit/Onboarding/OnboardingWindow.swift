@@ -34,6 +34,10 @@ struct OnboardingWindow: View {
         .environmentObject(model)
         // Finds the NSWindow behind this view and tidies it up (see below).
         .background(WindowConfigurator())
+        // Replace the sample lists with what is really on this Mac: the
+        // installed coding apps, the installed browsers and the git repos
+        // under the code folder.
+        .task { model.scanThisMac() }
     }
 
     private var isFullBleed: Bool {

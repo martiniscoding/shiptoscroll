@@ -78,7 +78,7 @@ public final class ActivityTracker {
 
         // Otherwise, if the frontmost app is a browser we can read, is its
         // active tab productive? A LeetCode problem page.
-        guard let browser = Browser.allCases.first(where: { $0.bundleID == front.bundleIdentifier }),
+        guard let browser = SupportedBrowser.allCases.first(where: { $0.bundleID == front.bundleIdentifier }),
               let url = browsers.activeTabURL(of: browser),
               let target = list.match(url: url)
         else { return nil }

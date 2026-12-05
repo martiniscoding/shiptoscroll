@@ -5,6 +5,7 @@ import AppKit
 /// welcome bonus, and the right column reads back every choice so nothing
 /// about the next hour is a surprise.
 struct Step7Ready: View {
+    @EnvironmentObject private var coordinator: Coordinator
     @EnvironmentObject private var model: OnboardingModel
 
     var body: some View {
@@ -147,6 +148,9 @@ struct Step7Ready: View {
     }
 
     private func finish() {
+        // Writes the two lists, the repos and the rules into the store,
+        // gives the welcome bonus and starts the engine.
+        coordinator.finishOnboarding(with: model)
         NSApp.keyWindow?.close()
     }
 }

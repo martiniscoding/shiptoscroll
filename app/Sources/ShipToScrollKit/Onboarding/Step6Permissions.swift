@@ -4,6 +4,7 @@ import SwiftUI
 /// bar needs Automation permission per browser, granted the first time we
 /// send that browser an Apple Event, so each one gets its own button.
 struct Step6Permissions: View {
+    @EnvironmentObject private var coordinator: Coordinator
     @EnvironmentObject private var model: OnboardingModel
 
     var body: some View {
@@ -35,7 +36,9 @@ struct Step6Permissions: View {
                                 }
                                 .foregroundStyle(Token.accent)
                             } else {
-                                PrimaryButton(title: "Allow") { model.allowBrowser(browser) }
+                                PrimaryButton(title: "Allow") {
+                                    model.requestPermission(for: browser, using: coordinator.browsers)
+                                }
                             }
                         }
 
@@ -59,7 +62,10 @@ struct Step6Permissions: View {
                         }
                         .foregroundStyle(Token.accent)
                     } else {
-                        SecondaryButton(title: "Allow") { model.notificationsAllowed = true }
+                        SecondaryButton(title: "Allow") {
+                            coordinator.requestNotificationPermission()
+                            model.notificationsAllowed = true
+                        }
                     }
                 }
                 CardDivider()

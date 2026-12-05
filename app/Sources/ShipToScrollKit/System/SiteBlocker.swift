@@ -50,7 +50,7 @@ public final class SiteBlocker {
 
         // Private windows hide their tabs from us, so while locked they have
         // to go (CLAUDE.md section 4.3).
-        for browser in Browser.allCases where browser.isRunning {
+        for browser in SupportedBrowser.allCases where browser.isRunning {
             browsers.closePrivateWindows(of: browser)
         }
     }

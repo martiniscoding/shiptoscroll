@@ -143,6 +143,12 @@ public final class Coordinator: ObservableObject {
         credit(.welcome)
     }
 
+    /// Called by the last onboarding step. Lives here rather than in the
+    /// view so the view never touches the store directly.
+    func finishOnboarding(with model: OnboardingModel) {
+        model.finish(into: self)
+    }
+
     /// "Use a pass" in the menu. Returns false when the month's three are
     /// gone (CLAUDE.md section 3.3).
     @discardableResult
@@ -186,7 +192,7 @@ public final class Coordinator: ObservableObject {
         // showing a blocked site. No Apple Events unless a browser is front.
         var visible = siteBlocker.frontmostDistractionApp()
         if visible == nil, let front = NSWorkspace.shared.frontmostApplication?.bundleIdentifier,
-           let browser = Browser.allCases.first(where: { $0.bundleID == front }),
+           let browser = SupportedBrowser.allCases.first(where: { $0.bundleID == front }),
            let url = browsers.activeTabURL(of: browser),
            !url.hasPrefix(SiteBlocker.lockPage),
            let target = store.state.distractions.match(url: url) {
