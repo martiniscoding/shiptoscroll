@@ -34,7 +34,9 @@ open:             ## open the project in Xcode
 	open $(PROJECT)
 
 test:             ## run the package's unit tests
-	swift test
+	@# XCTest lives in Xcode, not the Command Line Tools, so point swift at it
+	@# without changing the machine's global xcode-select.
+	DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test
 
 marks:            ## render every brand mark to .build/marks.png
 	swift build --product MarkSheet

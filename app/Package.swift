@@ -26,5 +26,9 @@ let package = Package(
             name: "MarkSheet",
             dependencies: ["ShipToScrollKit"]
         ),
+        .testTarget(
+            name: "ShipToScrollKitTests",
+            dependencies: ["ShipToScrollKit"]
+        ),
     ]
 )
