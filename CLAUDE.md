@@ -191,7 +191,11 @@ to add back is a plain idle check, not a web of rules.
   terminal, GitHub Desktop): "Meh. If you block Terminal, how will you push?"
 
 ### 4.6 App lifecycle
-- Menu bar only (`MenuBarExtra`), no Dock icon.
+- `MenuBarExtra` is the home of the app. A **Dock icon is shown by default**
+  and can be turned off in Settings ("Show an icon in the Dock"), which gives
+  the original menu-bar-only behaviour. A menu bar app with no Dock presence
+  is easy to lose: nothing to click to bring it back, and no Cmd-Tab entry.
+  Clicking the Dock icon with no window open raises one.
 - Launch at login via `SMAppService`, offered during onboarding (on by default,
   user confirms).
 - Quit friction: on Quit, the lamb asks "Meh. Quitting unlocks everything.

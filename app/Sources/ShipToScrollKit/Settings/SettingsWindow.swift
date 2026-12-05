@@ -312,6 +312,15 @@ private struct GeneralTab: View {
                 Toggle("Play a sound on unlock", isOn: Binding(
                     get: { coordinator.store.state.playSounds },
                     set: { on in coordinator.store.update { $0.playSounds = on } }))
+                Toggle("Show an icon in the Dock", isOn: Binding(
+                    get: { coordinator.store.state.showDockIcon },
+                    set: { on in
+                        coordinator.store.update { $0.showDockIcon = on }
+                        DockIcon.apply(show: on)
+                    }))
+                Text("With this off, ShipToScroll lives only in the menu bar.")
+                    .font(.system(size: 11))
+                    .foregroundStyle(Token.muted)
             }
 
             Section("Your data") {

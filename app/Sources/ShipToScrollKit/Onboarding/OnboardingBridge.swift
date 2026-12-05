@@ -201,7 +201,7 @@ extension OnboardingModel {
         coordinator.giveWelcomeBonus()
         coordinator.start()
 
-        // Become a menu bar app: no Dock icon from here on.
-        NSApp.setActivationPolicy(.accessory)
+        // Keep or drop the Dock icon, according to the setting.
+        DockIcon.apply(show: coordinator.store.state.showDockIcon)
     }
 }

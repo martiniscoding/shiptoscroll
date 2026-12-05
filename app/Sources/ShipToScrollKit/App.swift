@@ -28,6 +28,7 @@ public struct ShipToScrollApp: App {
         } label: {
             MenuBarLabel(coordinator: coordinator)
                 .modifier(LaunchRouter(coordinator: coordinator, license: license))
+                .modifier(DockReopenHandler())
         }
         .menuBarExtraStyle(.window)
 
@@ -56,6 +57,22 @@ public struct ShipToScrollApp: App {
         }
         .defaultSize(width: DashboardMetrics.minWidth, height: DashboardMetrics.minHeight)
         .commandsRemoved()
+    }
+}
+
+/// Opens a window when the Dock icon is clicked and nothing is open.
+/// Lives on the menu bar label for the same reason the launch router does:
+/// it is the only view guaranteed to be rendered.
+private struct DockReopenHandler: ViewModifier {
+    @Environment(\.openWindow) private var openWindow
+
+    func body(content: Content) -> some View {
+        content.onReceive(
+            NotificationCenter.default.publisher(for: .shipToScrollReopen)
+        ) { _ in
+            openWindow(id: "dashboard")
+            NSApp.activate(ignoringOtherApps: true)
+        }
     }
 }
 
@@ -88,7 +105,7 @@ private struct LaunchRouter: ViewModifier {
             if coordinator.store.state.hasFinishedOnboarding {
                 // Nothing to show: become a menu bar app and get to work.
                 closeOnboarding()
-                NSApp.setActivationPolicy(.accessory)
+                DockIcon.apply(show: coordinator.store.state.showDockIcon)
 
                 license.refresh()
                 if license.status.allowsUse {
@@ -120,6 +137,11 @@ private struct LaunchRouter: ViewModifier {
     }
 }
 
+extension Notification.Name {
+    /// Sent when the Dock icon is clicked and there is no window to raise.
+    static let shipToScrollReopen = Notification.Name("com.shiptoscroll.reopen")
+}
+
 /// The small things SwiftUI's App has no hook for.
 final class AppDelegate: NSObject, NSApplicationDelegate {
 
@@ -134,5 +156,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Settings is not quitting.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         false
+    }
+
+    /// Clicking the Dock icon with no windows open would otherwise do
+    /// nothing at all, which feels broken. Bring back whatever window the
+    /// app last had, or open the dashboard.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        guard !hasVisibleWindows else { return true }
+        if let window = NSApp.windows.first(where: { $0.canBecomeMain }) {
+            window.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+            return true
+        }
+        // No window exists yet. Only SwiftUI can open a Window scene, so
+        // post and let the menu bar label (which is always rendered) do it.
+        NotificationCenter.default.post(name: .shipToScrollReopen, object: nil)
+        return true
     }
 }

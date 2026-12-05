@@ -25,6 +25,15 @@ public struct AppState: Codable, Equatable, Sendable {
     public var playSounds = false
     public var launchAtLogin = true
 
+    /// Show a Dock icon as well as the menu bar lamb.
+    ///
+    /// CLAUDE.md section 4.6 started out "menu bar only, no Dock icon", but a
+    /// menu bar app with no Dock presence is easy to lose: there is nothing
+    /// to click to bring it back, and it does not appear in Cmd-Tab. So it is
+    /// a setting, on by default, and turning it off gives the original
+    /// menu-bar-only behaviour.
+    public var showDockIcon = true
+
     public var vault = VaultSnapshot()
 
     /// Earning history, for the dashboard. Trimmed to 90 days

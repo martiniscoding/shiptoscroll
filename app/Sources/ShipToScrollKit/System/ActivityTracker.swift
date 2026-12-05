@@ -24,14 +24,25 @@ public final class ActivityTracker {
     private let productive: () -> RuleList
     private let tickSeconds: () -> Int
 
+    /// The two things the tick asks the system. Injected so the rule can be
+    /// tested without putting a real Mac into a particular state; the app
+    /// always passes the real ones.
+    private let frontmostBundleID: () -> String?
+    private let activeTabURL: (SupportedBrowser) -> String?
+
     public init(browsers: BrowserMonitor,
                 presence: Presence,
                 productive: @escaping () -> RuleList,
-                tickSeconds: @escaping () -> Int) {
+                tickSeconds: @escaping () -> Int,
+                frontmostBundleID: (() -> String?)? = nil,
+                activeTabURL: ((SupportedBrowser) -> String?)? = nil) {
         self.browsers = browsers
         self.presence = presence
         self.productive = productive
         self.tickSeconds = tickSeconds
+        self.frontmostBundleID = frontmostBundleID
+            ?? { NSWorkspace.shared.frontmostApplication?.bundleIdentifier }
+        self.activeTabURL = activeTabURL ?? { [browsers] in browsers.activeTabURL(of: $0) }
     }
 
     public func start() {
@@ -68,18 +79,18 @@ public final class ActivityTracker {
     /// Only the frontmost thing can earn, and one tick has exactly one
     /// answer, so double counting cannot happen (CLAUDE.md section 3.1).
     public func productiveSourceNow() -> String? {
-        guard let front = NSWorkspace.shared.frontmostApplication else { return nil }
+        guard let front = frontmostBundleID() else { return nil }
         let list = productive()
 
         // Is the frontmost app itself productive? An editor, a terminal.
-        if let target = list.match(bundleID: front.bundleIdentifier) {
+        if let target = list.match(bundleID: front) {
             return target.name
         }
 
         // Otherwise, if the frontmost app is a browser we can read, is its
         // active tab productive? A LeetCode problem page.
-        guard let browser = SupportedBrowser.allCases.first(where: { $0.bundleID == front.bundleIdentifier }),
-              let url = browsers.activeTabURL(of: browser),
+        guard let browser = SupportedBrowser.allCases.first(where: { $0.bundleID == front }),
+              let url = activeTabURL(browser),
               let target = list.match(url: url)
         else { return nil }
         return target.name
