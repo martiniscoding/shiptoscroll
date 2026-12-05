@@ -4,6 +4,7 @@ import SwiftUI
 /// LeetCode. Only public profile data is ever read, which the note repeats.
 struct Step4ProblemSolving: View {
     @EnvironmentObject private var model: OnboardingModel
+    @EnvironmentObject private var coordinator: Coordinator
 
     var body: some View {
         StepBody(spacing: 16) {
@@ -52,15 +53,21 @@ struct Step4ProblemSolving: View {
                         service: "LeetCode",
                         logo: .mark(.leetcode),
                         placeholder: "Your username",
-                        text: $model.leetCodeUsername
-                    )
+                        text: $model.leetCodeUsername,
+                        state: model.leetCodeState
+                    ) {
+                        await model.connectLeetCode(using: coordinator.solves)
+                    }
                     CardDivider()
                     profileRow(
                         service: "Codeforces",
                         logo: .mark(.codeforces),
                         placeholder: "Your handle",
-                        text: $model.codeforcesHandle
-                    )
+                        text: $model.codeforcesHandle,
+                        state: model.codeforcesState
+                    ) {
+                        await model.connectCodeforces(using: coordinator.solves)
+                    }
                     CardDivider()
                     // HackerRank has no public way to check solved problems,
                     // so it earns time but never the bonus (CLAUDE.md 4.4).
@@ -92,10 +99,18 @@ struct Step4ProblemSolving: View {
         }
     }
 
-    /// One service row: name, the field for the handle, and Connect. Connect
-    /// will verify the profile exists before saving it; that check belongs to
-    /// the solve-bonus work, so for now it is only the shape.
-    private func profileRow(service: String, logo: Logo, placeholder: String, text: Binding<String>) -> some View {
+    /// One service row: name, the field for the handle, and Connect.
+    ///
+    /// Connect checks the profile really exists before it is saved, so a
+    /// typo is caught here rather than quietly never paying a bonus. Typing
+    /// again clears the result, because the old answer no longer applies to
+    /// the new name.
+    private func profileRow(service: String,
+                            logo: Logo,
+                            placeholder: String,
+                            text: Binding<String>,
+                            state: OnboardingModel.ConnectState,
+                            connect: @escaping () async -> Void) -> some View {
         HStack(spacing: 12) {
             HStack(spacing: 9) {
                 LogoView(logo: logo, size: 20)
@@ -104,10 +119,34 @@ struct Step4ProblemSolving: View {
                     .foregroundStyle(Token.ink)
             }
             .frame(width: 140, alignment: .leading)
+
             FieldBox(placeholder: placeholder, text: text)
-            SecondaryButton(title: "Connect") {}
+                .onChange(of: text.wrappedValue) { _ in resetState(for: service) }
+
+            if let message = state.message {
+                HStack(spacing: 5) {
+                    Image(systemName: state.isGood ? "checkmark.circle.fill" : "exclamationmark.circle")
+                        .foregroundStyle(state.isGood ? Token.accent : Token.muted)
+                    Text(message)
+                        .font(.system(size: 12))
+                        .foregroundStyle(state.isGood ? Token.accent : Token.muted)
+                }
+                .frame(width: 190, alignment: .leading)
+            } else {
+                SecondaryButton(title: state == .checking ? "Checking…" : "Connect") {
+                    Task { await connect() }
+                }
+                .disabled(state == .checking || text.wrappedValue.trimmingCharacters(in: .whitespaces).isEmpty)
+                .frame(width: 190, alignment: .leading)
+            }
         }
         .padding(.horizontal, 14)
         .frame(height: 58)
+    }
+
+    /// Editing the field invalidates whatever the last check said.
+    private func resetState(for service: String) {
+        if service == "LeetCode" { model.leetCodeState = .idle }
+        else { model.codeforcesState = .idle }
     }
 }

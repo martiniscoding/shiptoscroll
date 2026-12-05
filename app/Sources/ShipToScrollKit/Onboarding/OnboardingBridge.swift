@@ -137,6 +137,36 @@ extension OnboardingModel {
         browsers[index].allowed = (result == .granted)
     }
 
+    // MARK: Connecting a profile
+
+    /// Checks that a LeetCode username really exists before saving it.
+    ///
+    /// Public profile data only, and never a password (CLAUDE.md section
+    /// 4.4). A failure to reach the site is told apart from a profile that
+    /// is genuinely not there, because they need different advice.
+    func connectLeetCode(using checker: SolveChecker) async {
+        let name = leetCodeUsername.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else { leetCodeState = .idle; return }
+        leetCodeState = .checking
+        switch await checker.leetCodeExists(username: name) {
+        case .found:       leetCodeState = .connected
+        case .missing:     leetCodeState = .notFound
+        case .unreachable: leetCodeState = .unreachable
+        }
+    }
+
+    /// The same for a Codeforces handle, over their official public API.
+    func connectCodeforces(using checker: SolveChecker) async {
+        let handle = codeforcesHandle.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !handle.isEmpty else { codeforcesState = .idle; return }
+        codeforcesState = .checking
+        switch await checker.codeforcesExists(handle: handle) {
+        case .found:       codeforcesState = .connected
+        case .missing:     codeforcesState = .notFound
+        case .unreachable: codeforcesState = .unreachable
+        }
+    }
+
     // MARK: Finishing
 
     /// Writes everything the user chose into the store, gives the welcome
@@ -188,8 +218,10 @@ extension OnboardingModel {
 
             // Problem solving.
             state.countProblemPages = countProblemTime
-            state.leetCodeUsername = leetCodeUsername.isEmpty ? nil : leetCodeUsername
-            state.codeforcesHandle = codeforcesHandle.isEmpty ? nil : codeforcesHandle
+            // Only a verified handle is saved. An unchecked or wrong one
+            // would simply never pay a bonus, with nothing to show why.
+            state.leetCodeUsername = leetCodeState.isGood ? leetCodeUsername : nil
+            state.codeforcesHandle = codeforcesState.isGood ? codeforcesHandle : nil
 
             state.launchAtLogin = openAtLogin
             state.hasFinishedOnboarding = true

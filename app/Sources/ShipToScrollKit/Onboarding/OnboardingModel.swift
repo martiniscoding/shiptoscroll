@@ -121,6 +121,32 @@ final class OnboardingModel: ObservableObject {
     @Published var leetCodeUsername = ""
     @Published var codeforcesHandle = ""
 
+    /// What the Connect button is doing, per service. The profile is checked
+    /// before it is saved (CLAUDE.md 4.4), so a typo is caught here rather
+    /// than silently never paying a bonus.
+    enum ConnectState: Equatable {
+        case idle
+        case checking
+        case connected
+        case notFound
+        case unreachable
+
+        /// Shown in place of the button once it has been pressed.
+        var message: String? {
+            switch self {
+            case .idle, .checking: return nil
+            case .connected:       return "Connected"
+            case .notFound:        return "No profile with that name."
+            case .unreachable:     return "Could not reach the site. Try again later."
+            }
+        }
+
+        var isGood: Bool { self == .connected }
+    }
+
+    @Published var leetCodeState: ConnectState = .idle
+    @Published var codeforcesState: ConnectState = .idle
+
     // MARK: Step 5, your rules
 
     @Published var minutesPerPush = 15

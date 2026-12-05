@@ -87,15 +87,28 @@ public final class SolveChecker {
         }
     }
 
+    /// The answer to "does this profile exist?".
+    ///
+    /// `unreachable` is kept apart from `missing` on purpose: telling
+    /// someone on a plane that their username is wrong would send them
+    /// hunting for a typo that is not there.
+    public enum ProfileCheck: Equatable, Sendable {
+        case found
+        case missing
+        case unreachable
+    }
+
     /// Verifies a handle exists before onboarding saves it.
-    public func codeforcesExists(handle: String) async -> Bool {
+    public func codeforcesExists(handle: String) async -> ProfileCheck {
         var components = URLComponents(string: "https://codeforces.com/api/user.info")!
         components.queryItems = [.init(name: "handles", value: handle)]
-        guard let url = components.url,
-              let (data, _) = try? await session.data(from: url),
-              let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
-        else { return false }
-        return root["status"] as? String == "OK"
+        guard let url = components.url else { return .missing }
+        guard let (data, _) = try? await session.data(from: url) else { return .unreachable }
+        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+        else { return .unreachable }
+        // Codeforces answers FAILED with a comment when the handle is not
+        // theirs, which is a real answer rather than a network problem.
+        return root["status"] as? String == "OK" ? .found : .missing
     }
 
     // MARK: LeetCode (unofficial, may change at any time)
@@ -123,21 +136,23 @@ public final class SolveChecker {
     }
 
     /// Verifies a LeetCode profile exists before onboarding saves it.
-    public func leetCodeExists(username: String) async -> Bool {
+    public func leetCodeExists(username: String) async -> ProfileCheck {
         let query = """
         {"query":"query u($username: String!) { matchedUser(username: $username) { username } }",
          "variables":{"username":"\(username.replacingOccurrences(of: "\"", with: ""))"}}
         """
-        guard let url = URL(string: "https://leetcode.com/graphql") else { return false }
+        guard let url = URL(string: "https://leetcode.com/graphql") else { return .missing }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = query.data(using: .utf8)
 
-        guard let (data, _) = try? await session.data(for: request),
-              let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+        guard let (data, _) = try? await session.data(for: request) else { return .unreachable }
+        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let payload = root["data"] as? [String: Any]
-        else { return false }
-        return payload["matchedUser"] is [String: Any]
+        else { return .unreachable }
+        // A name nobody has comes back as `"matchedUser": null`, which is an
+        // answer, not a failure.
+        return payload["matchedUser"] is [String: Any] ? .found : .missing
     }
 }
