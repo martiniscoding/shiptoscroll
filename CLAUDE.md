@@ -70,8 +70,13 @@ A single balance of scroll time (in seconds), persisted locally.
 - **Daily earning limit:** default **3 hours**, user-configurable
   (2h / 3h / 4h / no limit). Pushes, time and solve bonuses all count toward
   it. This is the only backstop against farming, and that is deliberate.
-- Counting stops when the Mac sleeps or the screen locks (the tick simply
-  does not fire).
+- **Presence:** the tick credits nothing unless the Mac says someone is
+  there. One boolean, flipped by system notifications: sleep/wake, screens
+  off/on, screen locked/unlocked. This matters more than it looks: displays
+  sleep after a few idle minutes while the Mac stays awake and timers keep
+  firing, so without it, walking away with the editor frontmost would earn
+  the whole daily limit. It is still not input monitoring: we only ask the
+  system whether the screen is awake and unlocked.
 
 If real usage shows the daily limit is too weak a backstop, the first thing
 to add back is a plain idle check, not a web of rules.
@@ -124,6 +129,11 @@ to add back is a plain idle check, not a web of rules.
   the coding-apps list, or the frontmost browser's active tab is a problem
   page, credit 1.25 min. Nothing else is checked.
 - No idle detection, so no `CGEventSource` and no input monitoring at all.
+- Presence comes from notifications, not polling. `NSWorkspace.shared`'s
+  notification centre gives `willSleep`/`didWake` and
+  `screensDidSleep`/`screensDidWake`; `DistributedNotificationCenter` gives
+  `com.apple.screenIsLocked`/`com.apple.screenIsUnlocked`. They set one
+  `isUserPresent` flag the tick reads. **Verify all six on a real machine.**
 - Default coding apps: detect which are installed and pre-select them
   (VS Code, Cursor, Zed, Xcode, JetBrains IDEs, Terminal, iTerm2, Warp,
   Ghostty). **Verify bundle IDs on a real machine; don't trust guesses.**
