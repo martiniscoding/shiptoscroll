@@ -49,7 +49,29 @@ extension OnboardingModel {
                                     logo: .app(browser.bundleID, fallback: mark(for: browser)))
         }
 
+        pickCodeFolder()
         rescanRepos()
+    }
+
+    /// Picks a sensible default code folder for this Mac.
+    ///
+    /// `~/code` is the spec's default, but plenty of people keep their work
+    /// somewhere else and landing on step 3 with an empty list looks broken.
+    /// So we try the usual homes in order and take the first that actually
+    /// holds a git repo, falling back to `~/code` if none do.
+    private func pickCodeFolder() {
+        let home = FileManager.default.homeDirectoryForCurrentUser
+        let candidates = ["code", "Code", "Developer", "Projects", "dev", "src",
+                          "Documents", "Desktop"]
+
+        for name in candidates {
+            let folder = home.appendingPathComponent(name)
+            guard FileManager.default.fileExists(atPath: folder.path) else { continue }
+            guard !PushWatcher.findRepos(under: folder, maxDepth: 1).isEmpty else { continue }
+            codeFolder = "~/" + name
+            return
+        }
+        codeFolder = "~/code"
     }
 
     /// Looks for git repos under the chosen code folder.
