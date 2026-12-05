@@ -27,13 +27,13 @@ public struct ShipToScrollApp: App {
             MenuBarView(coordinator: coordinator)
         } label: {
             MenuBarLabel(coordinator: coordinator)
+                .modifier(LaunchRouter(coordinator: coordinator, license: license))
         }
         .menuBarExtraStyle(.window)
 
         Window("ShipToScroll", id: "onboarding") {
             OnboardingWindow()
                 .environmentObject(coordinator)
-                .modifier(LaunchRouter(coordinator: coordinator, license: license))
         }
         .windowResizability(.contentSize)
         .commandsRemoved()
@@ -61,13 +61,24 @@ public struct ShipToScrollApp: App {
 
 /// Decides what happens on launch: onboarding the first time, straight to
 /// the menu bar afterwards. Also honours `--dashboard` for development.
+///
+/// This hangs off the menu bar *label*, not off a window. With a
+/// `MenuBarExtra` as the first scene, macOS 14 does not open `Window` scenes
+/// by itself, so hanging the decision off a window meant it never ran and
+/// the app launched with nothing on screen at all. The label is the one view
+/// guaranteed to be rendered at launch, because it is the menu bar item.
 private struct LaunchRouter: ViewModifier {
     @ObservedObject var coordinator: Coordinator
     @ObservedObject var license: LicenseManager
     @Environment(\.openWindow) private var openWindow
+    /// The label can be rebuilt whenever the countdown changes, so the
+    /// launch decision has to happen exactly once.
+    @State private var hasRouted = false
 
     func body(content: Content) -> some View {
         content.onAppear {
+            guard !hasRouted else { return }
+            hasRouted = true
             if CommandLine.arguments.contains("--dashboard") {
                 openWindow(id: "dashboard")
                 closeOnboarding()
@@ -91,7 +102,10 @@ private struct LaunchRouter: ViewModifier {
                     NSApp.activate(ignoringOtherApps: true)
                 }
             } else {
+                // First launch: show onboarding and give it a Dock icon so
+                // it can take focus like a normal window.
                 NSApp.setActivationPolicy(.regular)
+                openWindow(id: "onboarding")
                 NSApp.activate(ignoringOtherApps: true)
             }
         }
