@@ -29,7 +29,7 @@ public enum SupportedBrowser: String, CaseIterable, Sendable {
         switch self {
         case .safari: return "Safari"
         case .chrome: return "Google Chrome"
-        case .brave:  return "Brave SupportedBrowser"
+        case .brave:  return "Brave Browser"
         case .edge:   return "Microsoft Edge"
         case .arc:    return "Arc"
         }

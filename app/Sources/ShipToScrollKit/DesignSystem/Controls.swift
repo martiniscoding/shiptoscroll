@@ -326,22 +326,53 @@ struct StepperControl: View {
     }
 }
 
-/// Native pop-up menu, styled down to a quiet bordered field. Using the real
-/// NSPopUpButton behind .menu keeps keyboard and VoiceOver support for free.
+/// A drop-down styled to match `StepperControl`: the same bordered box, with
+/// the current choice on the left and a chevron on the right.
+///
+/// We build it from `Menu` rather than `Picker(.menu)` because AppKit's
+/// pop-up button draws its own bezel, which fights the card it sits in (and
+/// rendered as nothing at all once `.fixedSize()` was applied inside the
+/// card's clip shape). `Menu` with the borderless style draws exactly the
+/// label we give it, and the `Button`s inside still get keyboard and
+/// VoiceOver support for free.
 struct MenuField<T: Hashable>: View {
     @Binding var selection: T
     let options: [(value: T, label: String)]
+    var width: CGFloat = 130
+
+    /// The label of the selected option, or the first one if the stored value
+    /// somehow isn't in the list any more.
+    private var currentLabel: String {
+        options.first { $0.value == selection }?.label ?? options.first?.label ?? ""
+    }
 
     var body: some View {
-        Picker("", selection: $selection) {
+        Menu {
             ForEach(options, id: \.value) { option in
-                Text(option.label).tag(option.value)
+                Button(option.label) { selection = option.value }
             }
+        } label: {
+            HStack(spacing: 6) {
+                Text(currentLabel)
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(Token.ink)
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.system(size: 9, weight: .semibold))
+                    .foregroundStyle(Token.muted)
+            }
+            .padding(.horizontal, 10)
+            .frame(width: width, height: 30)
+            .background(RoundedRectangle(cornerRadius: 7).fill(Token.surface))
+            .overlay(RoundedRectangle(cornerRadius: 7).stroke(Token.line, lineWidth: 1))
+            .contentShape(RoundedRectangle(cornerRadius: 7))
         }
-        .labelsHidden()
-        .pickerStyle(.menu)
-        .font(.system(size: 13))
-        .tint(Token.ink)
+        // `.button` + `.plain` is what keeps our own box: the borderless
+        // menu style throws the label view away and keeps only its text.
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .menuIndicator(.hidden)
         .fixedSize()
     }
 }

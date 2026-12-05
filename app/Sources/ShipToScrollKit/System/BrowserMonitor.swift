@@ -28,6 +28,10 @@ public final class BrowserMonitor: @unchecked Sendable {
     private static let notPermitted = -1743
     /// Apple's error for "that app is not running".
     private static let notRunning = -600
+    /// Apple's error for "there is no app by that name". It means our own
+    /// scripting name is wrong, not that the user said no, so it must never
+    /// be mistaken for permission having been granted.
+    private static let noSuchApp = -1728
 
     private let queue = DispatchQueue(label: "com.shiptoscroll.browser", qos: .utility)
     private var inFlight: Set<SupportedBrowser> = []
@@ -143,6 +147,7 @@ public final class BrowserMonitor: @unchecked Sendable {
         switch code {
         case Self.notPermitted: return .denied
         case Self.notRunning:   return .unknown
+        case Self.noSuchApp:    return .unknown
         // Any other error means the event got through and the browser simply
         // disliked the question, which still proves we are allowed.
         default:                return .granted
