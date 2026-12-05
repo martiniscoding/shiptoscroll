@@ -9,11 +9,15 @@ import AppKit
 public struct ShipToScrollApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @StateObject private var coordinator = Coordinator()
+    @StateObject private var license: LicenseManager
 
     public init() {
         // Instrument Serif and JetBrains Mono ship inside the app bundle and
         // have to be registered before any view asks for them.
         Fonts.registerBundledFonts()
+        // The licence manager reads the same store the coordinator does, so
+        // the trial clock starts from the first launch already recorded.
+        _license = StateObject(wrappedValue: LicenseManager(store: Store()))
     }
 
     public var body: some Scene {
@@ -29,7 +33,13 @@ public struct ShipToScrollApp: App {
         Window("ShipToScroll", id: "onboarding") {
             OnboardingWindow()
                 .environmentObject(coordinator)
-                .modifier(LaunchRouter(coordinator: coordinator))
+                .modifier(LaunchRouter(coordinator: coordinator, license: license))
+        }
+        .windowResizability(.contentSize)
+        .commandsRemoved()
+
+        Window("Licence", id: "license") {
+            LicenseWindow(license: license)
         }
         .windowResizability(.contentSize)
         .commandsRemoved()
@@ -52,6 +62,7 @@ public struct ShipToScrollApp: App {
 /// the menu bar afterwards. Also honours `--dashboard` for development.
 private struct LaunchRouter: ViewModifier {
     @ObservedObject var coordinator: Coordinator
+    @ObservedObject var license: LicenseManager
     @Environment(\.openWindow) private var openWindow
 
     func body(content: Content) -> some View {
@@ -66,7 +77,18 @@ private struct LaunchRouter: ViewModifier {
                 // Nothing to show: become a menu bar app and get to work.
                 closeOnboarding()
                 NSApp.setActivationPolicy(.accessory)
-                coordinator.start()
+
+                license.refresh()
+                if license.status.allowsUse {
+                    coordinator.start()
+                    // A quiet re-check in the background; failure is ignored
+                    // so being offline never locks anyone out.
+                    Task { await license.recheck() }
+                } else {
+                    openWindow(id: "license")
+                    NSApp.setActivationPolicy(.regular)
+                    NSApp.activate(ignoringOtherApps: true)
+                }
             } else {
                 NSApp.setActivationPolicy(.regular)
                 NSApp.activate(ignoringOtherApps: true)
