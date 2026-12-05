@@ -70,7 +70,7 @@ private struct DockReopenHandler: ViewModifier {
         content.onReceive(
             NotificationCenter.default.publisher(for: .shipToScrollReopen)
         ) { _ in
-            openWindow(id: "dashboard")
+            openWindow(id: "settings")
             NSApp.activate(ignoringOtherApps: true)
         }
     }
@@ -115,6 +115,7 @@ private struct LaunchRouter: ViewModifier {
                     Task { await license.recheck() }
                 } else {
                     openWindow(id: "license")
+                    closeWindows(keeping: "license")
                     NSApp.setActivationPolicy(.regular)
                     NSApp.activate(ignoringOtherApps: true)
                 }
@@ -123,16 +124,32 @@ private struct LaunchRouter: ViewModifier {
                 // it can take focus like a normal window.
                 NSApp.setActivationPolicy(.regular)
                 openWindow(id: "onboarding")
+                closeWindows(keeping: "onboarding")
                 NSApp.activate(ignoringOtherApps: true)
             }
         }
     }
 
     private func closeOnboarding() {
+        closeWindows(keeping: nil)
+    }
+
+    /// Closes every app window except the one named.
+    ///
+    /// SwiftUI on macOS 14 materialises *every* `Window` scene at launch, so
+    /// without this the user gets the dashboard and Settings sitting behind
+    /// onboarding on first run. Closing them is safe: `openWindow(id:)`
+    /// brings a closed Window scene back on demand.
+    private func closeWindows(keeping keeper: String?) {
         DispatchQueue.main.async {
-            NSApp.windows
-                .first { $0.identifier?.rawValue.contains("onboarding") == true }?
-                .close()
+            for window in NSApp.windows {
+                guard let id = window.identifier?.rawValue else { continue }
+                // Leave the menu bar panel and any system window alone.
+                guard ["onboarding", "settings", "dashboard", "license"]
+                    .contains(where: { id.contains($0) }) else { continue }
+                if let keeper, id.contains(keeper) { continue }
+                window.close()
+            }
         }
     }
 }
@@ -146,10 +163,13 @@ extension Notification.Name {
 final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        // Activation policy is set by LaunchRouter once it knows whether
-        // onboarding is needed; starting as .accessory avoids a Dock icon
-        // flashing up for returning users.
-        NSApp.setActivationPolicy(.accessory)
+        // Deliberately does NOT touch the activation policy. SwiftUI renders
+        // scenes before this runs, so setting it here overwrote whatever
+        // LaunchRouter had already decided. The policy has exactly one
+        // owner: DockIcon, driven by the setting.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
+            self?.didFinishLaunching = true
+        }
     }
 
     /// A menu bar app must not quit when its last window closes: closing
@@ -158,19 +178,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         false
     }
 
-    /// Clicking the Dock icon with no windows open would otherwise do
-    /// nothing at all, which feels broken. Bring back whatever window the
-    /// app last had, or open the dashboard.
+    /// Clicking the Dock icon with no window open would otherwise do nothing
+    /// at all, which feels broken.
+    ///
+    /// macOS also sends this during launch, so it must never *create* a
+    /// window: doing that once opened the dashboard and Settings behind the
+    /// onboarding screen. It only raises one that already exists, and asks
+    /// for Settings when there is none.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
         guard !hasVisibleWindows else { return true }
-        if let window = NSApp.windows.first(where: { $0.canBecomeMain }) {
+        guard didFinishLaunching else { return true }
+
+        if let window = NSApp.windows.first(where: { $0.canBecomeMain && $0.isExcludedFromWindowsMenu == false }) {
             window.makeKeyAndOrderFront(nil)
             NSApp.activate(ignoringOtherApps: true)
             return true
         }
-        // No window exists yet. Only SwiftUI can open a Window scene, so
-        // post and let the menu bar label (which is always rendered) do it.
         NotificationCenter.default.post(name: .shipToScrollReopen, object: nil)
         return true
     }
+
+    /// False until the app has settled, so a reopen event delivered during
+    /// launch cannot open anything.
+    private var didFinishLaunching = false
 }
