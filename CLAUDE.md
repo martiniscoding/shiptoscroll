@@ -44,20 +44,34 @@ vault is empty, distractions lock again.
 
 ## 3. Core concepts and rules
 
+**Everything rests on two lists.** Each holds apps (by bundle ID) and sites
+(by domain, with optional paths), mixed freely in one list:
+
+- **Productive:** things that earn vault time. Defaults are dev-specific —
+  the coding apps found on the Mac, plus the problem pages of LeetCode,
+  HackerRank and Codeforces (`leetcode.com/problems/*`, not discussion feeds
+  or leaderboards).
+- **Distractions:** things that are blocked and drain the vault. Defaults are
+  X, YouTube, Instagram and Reddit, plus the X app.
+
+Both are fully editable. One matcher, two instances of it, no hardcoded
+notion of "a coding app" anywhere in the engine. The *defaults* are what make
+this a developer's app; the mechanism itself does not care.
+
 ### 3.1 The vault
 A single balance of scroll time (in seconds), persisted locally.
 
 **Fills from three sources:**
 1. **Pushes:** each `git push` to a watched repo adds **+15 min**.
-2. **Coding and problem-solving time:** **15 min per hour** (1 min of vault
-   per 4 min of work) while a coding app or a problem page is frontmost.
+2. **Time:** **15 min per hour** (1 min of vault per 4 min of work) while
+   something on the productive list is frontmost.
 3. **Solve bonus:** each *newly* solved LeetCode or Codeforces problem adds
    **+15 min** (see 4.4). Each problem counts once, ever.
 
 **The earning rule (deliberately simple):**
-- Every **5 minutes**, ask one question: *is a coding app frontmost, or is a
-  problem page the active tab of the frontmost browser?* If yes, credit
-  1.25 min. If no, credit nothing.
+- Every **5 minutes**, ask one question: *is something on the productive
+  list frontmost — either the frontmost app, or the active tab of the
+  frontmost browser?* If yes, credit 1.25 min. If no, credit nothing.
 - That is the whole mechanism. There is **no idle detection**, no input
   monitoring, no per-visit caps and no thinking-time grace. We accept on
   purpose that someone who leaves their editor frontmost and walks away will
@@ -65,8 +79,6 @@ A single balance of scroll time (in seconds), persisted locally.
   minutes nobody earned than steal minutes from someone who was working.
 - Only the **frontmost** app (or the **active tab** of the frontmost browser)
   earns. One tick has one answer, so double counting cannot happen.
-- Only problem pages count (e.g. `leetcode.com/problems/...`), not discussion
-  feeds or leaderboards.
 - **Daily earning limit:** default **3 hours**, user-configurable
   (2h / 3h / 4h / no limit). Pushes, time and solve bonuses all count toward
   it. This is the only backstop against farming, and that is deliberate.
@@ -123,18 +135,18 @@ to add back is a plain idle check, not a web of rules.
   self-hosted). We never read code contents.
 - Limitation (document it): only pushes made from this Mac count.
 
-### 4.2 Coding and problem-solving time
+### 4.2 Earning time
 - `NSWorkspace` for the frontmost app and app-switch notifications.
-- A timer ticks every **5 minutes**. If the frontmost app's bundle ID is in
-  the coding-apps list, or the frontmost browser's active tab is a problem
-  page, credit 1.25 min. Nothing else is checked.
+- A timer ticks every **5 minutes**. If the frontmost app's bundle ID, or the
+  frontmost browser's active tab URL, matches the productive list, credit
+  1.25 min. Nothing else is checked.
 - No idle detection, so no `CGEventSource` and no input monitoring at all.
 - Presence comes from notifications, not polling. `NSWorkspace.shared`'s
   notification centre gives `willSleep`/`didWake` and
   `screensDidSleep`/`screensDidWake`; `DistributedNotificationCenter` gives
   `com.apple.screenIsLocked`/`com.apple.screenIsUnlocked`. They set one
   `isUserPresent` flag the tick reads. **Verify all six on a real machine.**
-- Default coding apps: detect which are installed and pre-select them
+- Default productive apps: detect which are installed and pre-select them
   (VS Code, Cursor, Zed, Xcode, JetBrains IDEs, Terminal, iTerm2, Warp,
   Ghostty). **Verify bundle IDs on a real machine; don't trust guesses.**
 - Users can add any app ("Add app…" file picker in /Applications, or
@@ -203,8 +215,10 @@ illustrative; real data comes from the user's Mac.
    LinkedIn, Facebook, Netflix, Twitch, Hacker News unchecked), "Add a site",
    apps to close while locked (X app pre-checked, Discord, "Choose another app…").
 3. **How you earn:** code folder (default `~/code`, "Change folder"), repos
-   found (pre-selected), coding apps found on the Mac (pre-selected), "Add app…".
-4. **Problem solving (skippable):** switch "Count time on problem pages",
+   found (pre-selected), productive apps found on the Mac (pre-selected),
+   "Add app…", "Add a site…".
+4. **Problem solving (skippable):** switch "Count time on problem pages"
+   (adds them to the productive list),
    solve bonus (+15 min per new problem) with LeetCode username and Codeforces
    handle + Connect, HackerRank "time counts, bonus not available yet",
    privacy note, Skip button.
@@ -231,8 +245,9 @@ Steps 2–6 have a progress bar, "Step X of 7", Back and Continue.
 
 ### 5.3 Other app UI
 - **Unlock notification:** "+15 minutes earned. Pushed to invoice-app."
-- **Settings window:** blocked sites, blocked apps, watched repos, coding apps,
-  coding websites, earning rules, day rules, emergency passes, sound on/off,
+- **Settings window:** the two lists (productive, distractions — each with
+  apps and sites), watched repos, earning rules, day rules, emergency passes,
+  sound on/off,
   launch at login, license.
 - **Dashboard window (v1.1):** ship ratio ("4.8× more time building than
   scrolling"), built / scrolled / streak / pushes / problems solved /
