@@ -30,32 +30,51 @@ struct Step3HowYouEarn: View {
                 }
 
                 Card {
-                    // `enumerated` gives us the index so the last row can skip
-                    // its divider.
-                    ForEach(Array($model.repos.enumerated()), id: \.element.id) { index, $repo in
-                        Button {
-                            repo.isOn.toggle()
-                        } label: {
-                            HStack(spacing: 10) {
-                                CheckBox(isOn: repo.isOn)
-                                Text(repo.name)
-                                    .font(Fonts.mono(13))
-                                    .foregroundStyle(Token.ink)
-                                Spacer(minLength: 0)
-                            }
-                            .padding(.horizontal, 14)
-                            .frame(height: 44)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
+                    // The window is a fixed height, so a folder with a lot of
+                    // repos has to scroll. Without this, twenty repos push
+                    // the Back and Continue buttons off the bottom of the
+                    // window and the step becomes a dead end.
+                    ScrollView(.vertical) {
+                        VStack(spacing: 0) {
+                            // `enumerated` gives us the index so the last row
+                            // can skip its divider.
+                            ForEach(Array($model.repos.enumerated()), id: \.element.id) { index, $repo in
+                                Button {
+                                    repo.isOn.toggle()
+                                } label: {
+                                    HStack(spacing: 10) {
+                                        CheckBox(isOn: repo.isOn)
+                                        Text(repo.name)
+                                            .font(Fonts.mono(13))
+                                            .foregroundStyle(Token.ink)
+                                        Spacer(minLength: 0)
+                                    }
+                                    .padding(.horizontal, 14)
+                                    .frame(height: 44)
+                                    .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
 
-                        if index < model.repos.count - 1 { CardDivider() }
+                                if index < model.repos.count - 1 { CardDivider() }
+                            }
+                        }
                     }
+                    // Four rows and a hint of the fifth, so it is obvious
+                    // there is more to scroll to.
+                    .frame(height: min(CGFloat(model.repos.count) * 44, 198))
+                    .scrollBounceBehavior(.basedOnSize)
                 }
 
-                Text(repoCountText)
-                    .font(.system(size: 12.5))
-                    .foregroundStyle(Token.muted)
+                HStack(spacing: 10) {
+                    Text(repoCountText)
+                        .font(.system(size: 12.5))
+                        .foregroundStyle(Token.muted)
+                    Spacer()
+                    if model.repos.count > 4 {
+                        LinkButton(title: allSelected ? "Select none" : "Select all",
+                                   underlined: false) { toggleAll() }
+                    }
+                }
             }
 
             VStack(alignment: .leading, spacing: 10) {
@@ -94,6 +113,18 @@ struct Step3HowYouEarn: View {
         model.codeFolder = url.path.replacingOccurrences(of: NSHomeDirectory(), with: "~")
         model.rescanRepos()
     }
+
+    private var allSelected: Bool {
+        !model.repos.isEmpty && model.repos.allSatisfy(\.isOn)
+    }
+
+    /// Tick or untick every repo at once. With a folder like ~/Documents
+    /// holding twenty repos, doing it one at a time is tedious.
+    private func toggleAll() {
+        let turnOn = !allSelected
+        for index in model.repos.indices { model.repos[index].isOn = turnOn }
+    }
+
 }
 
 /// A plain left-to-right wrapping layout. SwiftUI has no built-in flow, and

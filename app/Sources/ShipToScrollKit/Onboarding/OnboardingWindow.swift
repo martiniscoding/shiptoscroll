@@ -12,6 +12,15 @@ struct OnboardingWindow: View {
     init(initialStep: Int = 1) {
         let model = OnboardingModel()
         model.step = initialStep
+        // `--step N` opens straight onto a step, so a screen in the middle of
+        // the flow can be looked at without clicking through every time.
+        // Development only; the app never passes it.
+        if let index = CommandLine.arguments.firstIndex(of: "--step"),
+           index + 1 < CommandLine.arguments.count,
+           let step = Int(CommandLine.arguments[index + 1]),
+           (1...OnboardingModel.totalSteps).contains(step) {
+            model.step = step
+        }
         _model = StateObject(wrappedValue: model)
     }
 
