@@ -31,6 +31,12 @@ public struct AppState: Codable, Equatable, Sendable {
     /// (CLAUDE.md section 7).
     public var history: [EarnRecord] = []
 
+    /// Scrolling history: the other half of the ship ratio. Same shape, but
+    /// each record is time *spent* rather than earned, labelled with what was
+    /// on screen. Written in one-minute lumps rather than per second, or a
+    /// day of scrolling would be tens of thousands of rows.
+    public var scrollHistory: [EarnRecord] = []
+
     public init() {}
 
     public var repos: [URL] {
@@ -102,18 +108,33 @@ public final class Store {
 
     // MARK: History
 
-    /// Records an event and drops anything older than 90 days.
+    /// Records an earning event and drops anything older than 90 days.
     public func record(_ event: EarnRecord) {
         update { state in
             state.history.append(event)
-            let cutoff = Date().addingTimeInterval(-90 * 86_400)
-            state.history.removeAll { $0.at < cutoff }
+            Self.trim(&state.history)
         }
+    }
+
+    /// Records time spent on a distraction.
+    public func recordScroll(_ event: EarnRecord) {
+        update { state in
+            state.scrollHistory.append(event)
+            Self.trim(&state.scrollHistory)
+        }
+    }
+
+    private static func trim(_ records: inout [EarnRecord]) {
+        let cutoff = Date().addingTimeInterval(-90 * 86_400)
+        records.removeAll { $0.at < cutoff }
     }
 
     /// "Delete history" in Settings (CLAUDE.md section 7).
     public func deleteHistory() {
-        update { $0.history.removeAll() }
+        update {
+            $0.history.removeAll()
+            $0.scrollHistory.removeAll()
+        }
         saveNow()
     }
 
@@ -122,6 +143,6 @@ public final class Store {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         encoder.dateEncodingStrategy = .iso8601
-        return try? encoder.encode(state.history)
+        return try? encoder.encode(["earned": state.history, "scrolled": state.scrollHistory])
     }
 }

@@ -43,6 +43,9 @@ public final class Coordinator: ObservableObject {
     /// monitor keeps draining even while something else is frontmost.
     private var distractionInOtherWindow: String?
     private var ticksSinceFullScan = 0
+    /// Seconds drained since the last write, per distraction. Flushed a
+    /// minute at a time so a day of scrolling is sixty rows, not 86,400.
+    private var pendingDrain: [String: Int] = [:]
 
     // MARK: Lifecycle
 
@@ -118,6 +121,7 @@ public final class Coordinator: ObservableObject {
         solves.stop()
         drainTimer?.invalidate()
         sweepTimer?.invalidate()
+        flushAllDrain()
         save()
     }
 
@@ -208,8 +212,30 @@ public final class Coordinator: ObservableObject {
 
         let source = visible ?? distractionInOtherWindow
         drainingFrom = source
-        if source != nil { vault.drain(seconds: 1) }
+        if let source {
+            vault.drain(seconds: 1)
+            pendingDrain[source, default: 0] += 1
+            flushDrain(for: source)
+        }
         refresh()
+    }
+
+    /// Writes a minute of scrolling to history once it has added up.
+    private func flushDrain(for source: String) {
+        guard let seconds = pendingDrain[source], seconds >= 60 else { return }
+        pendingDrain[source] = 0
+        store.recordScroll(EarnRecord(at: Date(), label: source,
+                                      seconds: seconds, isEarned: false))
+    }
+
+    /// Writes any part-minute left over, so quitting mid-scroll does not
+    /// lose it.
+    private func flushAllDrain() {
+        for (source, seconds) in pendingDrain where seconds > 0 {
+            store.recordScroll(EarnRecord(at: Date(), label: source,
+                                          seconds: seconds, isEarned: false))
+        }
+        pendingDrain.removeAll()
     }
 
     // MARK: Locking

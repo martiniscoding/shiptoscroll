@@ -52,6 +52,7 @@ public struct ShipToScrollApp: App {
 
         Window("Your week", id: "dashboard") {
             DashboardWindow()
+                .environmentObject(coordinator)
         }
         .defaultSize(width: DashboardMetrics.minWidth, height: DashboardMetrics.minHeight)
         .commandsRemoved()

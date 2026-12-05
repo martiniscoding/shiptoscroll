@@ -4,10 +4,12 @@ import AppKit
 /// The dashboard window (CLAUDE.md 5.3): what you built, what you scrolled
 /// and the ratio between them, for today, this week or this month.
 ///
-/// Everything it draws comes out of `DashboardStats`, which is sample data
-/// for now and the local stats store later. The window itself holds no logic
-/// beyond which range is selected.
+/// Everything it draws comes out of `DashboardStats`, built from what the
+/// store actually recorded. The window itself holds no logic beyond which
+/// range is selected. With no store (the snapshot tool) it falls back to the
+/// sample data the design was drawn against.
 struct DashboardWindow: View {
+    @EnvironmentObject private var coordinator: Coordinator
     @State private var range: DashboardStats.Range
     /// Set while the delete confirmation is up.
     @State private var confirmingDelete = false
@@ -16,7 +18,7 @@ struct DashboardWindow: View {
         _range = State(initialValue: range)
     }
 
-    private var stats: DashboardStats { .sample(for: range) }
+    private var stats: DashboardStats { .from(store: coordinator.store, range: range) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
