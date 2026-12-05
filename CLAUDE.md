@@ -49,35 +49,32 @@ A single balance of scroll time (in seconds), persisted locally.
 
 **Fills from three sources:**
 1. **Pushes:** each `git push` to a watched repo adds **+15 min**.
-2. **Active coding time:** while a coding app is frontmost AND the user is
-   active, earn **15 min per hour** (1 min of vault per 4 min of coding).
-3. **Problem solving:**
-   - Time on problem pages of LeetCode, HackerRank, Codeforces earns at the
-     same rate as coding (15 min/hour). Only problem pages count
-     (e.g. `leetcode.com/problems/...`), not discussion feeds or leaderboards.
-     Thinking away from the keyboard still counts here (see the thinking-time
-     rule below).
-   - **Solve bonus:** each *newly* solved LeetCode or Codeforces problem adds
-     **+15 min** (see 4.4). Each problem counts once, ever.
+2. **Coding and problem-solving time:** **15 min per hour** (1 min of vault
+   per 4 min of work) while a coding app or a problem page is frontmost.
+3. **Solve bonus:** each *newly* solved LeetCode or Codeforces problem adds
+   **+15 min** (see 4.4). Each problem counts once, ever.
 
-**Rules for earning:**
-- "Active" = keyboard or mouse input in the last **60 seconds** (system-wide
-  idle time). Idle time never earns.
-- **Thinking time on problem pages:** solving a DSA problem is mostly reading
-  and thinking away from the keyboard, so the 60-second rule would cut the
-  user off mid-thought. On a problem page only, the idle threshold is
-  **5 minutes** instead (configurable: 2 / 5 / 10 min, or off = the usual
-  60 s). To stop an abandoned tab from farming time, at most **20 minutes**
-  of one visit may be earned while idle; after that the page earns nothing
-  until there is input again. The grace ends at once on a tab change, an app
-  switch, sleep or screen lock, and never applies to coding apps.
+**The earning rule (deliberately simple):**
+- Every **5 minutes**, ask one question: *is a coding app frontmost, or is a
+  problem page the active tab of the frontmost browser?* If yes, credit
+  1.25 min. If no, credit nothing.
+- That is the whole mechanism. There is **no idle detection**, no input
+  monitoring, no per-visit caps and no thinking-time grace. We accept on
+  purpose that someone who leaves their editor frontmost and walks away will
+  earn: the daily limit bounds how much, and we would rather credit a few
+  minutes nobody earned than steal minutes from someone who was working.
 - Only the **frontmost** app (or the **active tab** of the frontmost browser)
-  can earn. **One source at a time**, never double counting.
-- A background tab or a window off to the side earns nothing.
+  earns. One tick has one answer, so double counting cannot happen.
+- Only problem pages count (e.g. `leetcode.com/problems/...`), not discussion
+  feeds or leaderboards.
 - **Daily earning limit:** default **3 hours**, user-configurable
-  (2h / 3h / 4h / no limit). Pushes, coding time and solve bonuses all count
-  toward it.
-- Pause all counting when the Mac sleeps or the screen locks.
+  (2h / 3h / 4h / no limit). Pushes, time and solve bonuses all count toward
+  it. This is the only backstop against farming, and that is deliberate.
+- Counting stops when the Mac sleeps or the screen locks (the tick simply
+  does not fire).
+
+If real usage shows the daily limit is too weak a backstop, the first thing
+to add back is a plain idle check, not a web of rules.
 
 **Drains:**
 - Only while a blocked site is visible (the active tab of ANY non-minimized
@@ -90,8 +87,8 @@ A single balance of scroll time (in seconds), persisted locally.
   coding still counts for "today").
 - Changing the reset time takes effect **from the next day** (prevents gaming
   an extra "new day").
-- On reset, up to **30 minutes** of unused vault time carries over
-  (options: none / up to 30 min / up to 1 hour). The rest is cleared.
+- On reset the vault is **cleared to zero**. No carryover: one sentence the
+  user can hold in their head.
 - The same day boundary drives everything: vault reset, daily limit, streaks,
   daily card, dashboard "today".
 - Use the Mac's local time zone (adapts when travelling).
@@ -100,11 +97,11 @@ A single balance of scroll time (in seconds), persisted locally.
 - **Welcome bonus:** 15 min in the vault on finishing onboarding.
 - **Emergency passes:** 3 per month, each unlocks for 15 min without earning.
   The lamb judges you a little ("Meeeh. Fine. Just this once.").
-- **Streak:** consecutive days with at least one earning event (push, coding
-  time above a small threshold, or a solve).
+- **Streak:** consecutive days with at least one earning event (a push, any
+  earned coding time, or a solve).
 - All numbers above are defaults and must be adjustable in Settings
   (minutes per push, minutes per coding hour, daily limit, day start,
-  carryover, passes per month, thinking time on problem pages).
+  passes per month).
 
 ---
 
@@ -121,13 +118,12 @@ A single balance of scroll time (in seconds), persisted locally.
   self-hosted). We never read code contents.
 - Limitation (document it): only pushes made from this Mac count.
 
-### 4.2 Coding time
+### 4.2 Coding and problem-solving time
 - `NSWorkspace` for the frontmost app and app-switch notifications.
-- Idle time via `CGEventSource.secondsSinceLastEventType(.combinedSessionState, ...)`.
-- A timer ticks every few seconds; if frontmost app's bundle ID is in the
-  coding-apps list and idle < 60 s, accrue time. For a problem page the
-  threshold is the thinking-time one (default 5 min) with its 20-minute cap
-  per visit, tracked per visit so a tab change resets it.
+- A timer ticks every **5 minutes**. If the frontmost app's bundle ID is in
+  the coding-apps list, or the frontmost browser's active tab is a problem
+  page, credit 1.25 min. Nothing else is checked.
+- No idle detection, so no `CGEventSource` and no input monitoring at all.
 - Default coding apps: detect which are installed and pre-select them
   (VS Code, Cursor, Zed, Xcode, JetBrains IDEs, Terminal, iTerm2, Warp,
   Ghostty). **Verify bundle IDs on a real machine; don't trust guesses.**
@@ -203,8 +199,8 @@ illustrative; real data comes from the user's Mac.
    handle + Connect, HackerRank "time counts, bonus not available yet",
    privacy note, Skip button.
 5. **Your rules:** each push adds (+15 min), every hour of coding adds
-   (+15 min), daily limit (3 hours), day starts at (4:00 AM), carryover
-   (up to 30 min). Steppers and pickers.
+   (+15 min), daily limit (3 hours), day starts at (4:00 AM). Steppers and
+   pickers.
 6. **Permissions:** browser control (an Allow button per installed supported
    browser, shows "Allowed" when granted), notifications, open at login,
    privacy note.
@@ -272,8 +268,8 @@ terminal card, "Use an emergency pass" link. noindex.
 ## 7. Privacy promises (must stay true in code)
 
 - Code never leaves the Mac. We only detect *that* a push happened.
-- We know only: which app is frontmost, whether the user is idle, and the
-  current browser address, checked locally against the user's lists.
+- We know only: which app is frontmost and the current browser address,
+  checked locally against the user's lists. We never watch input at all.
 - Never store browsing history, log keystrokes, read the screen or record input.
 - The only outside requests: license activation/checks, update checks
   (Sparkle), and the optional solve-bonus profile checks.
@@ -336,7 +332,7 @@ Never commit `.dmg` files, certificates, `.env` files or keys.
 
 **v1 (launch):**
 push detection, coding-time earning, problem-page time earning, vault with
-daily reset/carryover/limit, site blocking (supported browsers, all-tabs
+daily reset and daily limit, site blocking (supported browsers, all-tabs
 sweep, unsupported browsers closed), app blocking, emergency passes,
 onboarding (7 steps; solve-bonus fields shown behind `SOLVE_BONUS_LIVE`),
 menu bar locked/unlocked, today's summary + ship ratio in the menu, settings,
