@@ -15,7 +15,7 @@ import AppKit
 /// because we have no way to see or steer their tabs.
 public final class SiteBlocker {
 
-    public static let lockPage = "https://shiptoscroll.com/locked"
+    public static let lockPage = Site.lockPage
 
     private let browsers: BrowserMonitor
     private let distractions: () -> RuleList

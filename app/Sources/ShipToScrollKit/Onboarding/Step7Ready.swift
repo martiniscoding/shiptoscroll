@@ -71,8 +71,8 @@ struct Step7Ready: View {
             HStack(spacing: 10) {
                 PrimaryButton(title: "Finish") { finish() }
                 SecondaryButton(title: "Try it: open x.com") {
-                    // Opens the real site. Once blocking is in, the tab lands
-                    // on shiptoscroll.com/locked instead, which is the point.
+                    // Opens the real site. The tab lands on our lock page
+                    // instead (see `Site.lockPage`), which is the point.
                     if let url = URL(string: "https://x.com") {
                         NSWorkspace.shared.open(url)
                     }

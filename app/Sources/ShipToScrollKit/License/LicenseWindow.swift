@@ -49,7 +49,7 @@ struct LicenseWindow: View {
 
             HStack {
                 PrimaryButton(title: "Buy a licence") {
-                    NSWorkspace.shared.open(URL(string: "https://shiptoscroll.com/#pricing")!)
+                    NSWorkspace.shared.open(URL(string: Site.pricing)!)
                 }
                 LinkButton(title: "Quit", underlined: false) { NSApp.terminate(nil) }
                 Spacer()
