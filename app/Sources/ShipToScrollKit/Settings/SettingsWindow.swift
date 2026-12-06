@@ -31,6 +31,21 @@ public struct SettingsWindow: View {
     }
 }
 
+/// Drops the system list background and puts our own card behind it, so a
+/// list reads like every other card in the app instead of like a stock
+/// AppKit table.
+private struct ListCard: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .scrollContentBackground(.hidden)
+            .background(RoundedRectangle(cornerRadius: Metrics.cardRadius).fill(Token.surface))
+            .overlay(
+                RoundedRectangle(cornerRadius: Metrics.cardRadius)
+                    .stroke(Token.line, lineWidth: 1)
+            )
+    }
+}
+
 // MARK: The two lists
 
 /// One tab, used twice: the productive list and the distractions list are the
@@ -83,6 +98,7 @@ private struct ListsTab: View {
                 }
             }
             .listStyle(.inset)
+            .modifier(ListCard())
 
             if let warning {
                 NoteBox(text: warning)
@@ -181,6 +197,7 @@ private struct ReposTab: View {
                 }
             }
             .listStyle(.inset)
+            .modifier(ListCard())
 
             HStack {
                 Button("Add a folder…", action: addFolder)

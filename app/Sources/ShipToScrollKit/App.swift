@@ -15,6 +15,13 @@ public struct ShipToScrollApp: App {
         // Instrument Serif and JetBrains Mono ship inside the app bundle and
         // have to be registered before any view asks for them.
         Fonts.registerBundledFonts()
+        // The design system is one light palette (CLAUDE.md section 6): there
+        // is no dark set of tokens. Without this, a Mac in dark mode leaves
+        // every surface AppKit draws for us — the Settings tab bar, its
+        // lists, text fields, menus — dark behind our navy text, and the
+        // window stops looking like the app we designed. Pinning the whole
+        // app to the light appearance is what keeps the two in step.
+        NSApplication.shared.appearance = NSAppearance(named: .aqua)
         // The licence manager reads the same store the coordinator does, so
         // the trial clock starts from the first launch already recorded.
         _license = StateObject(wrappedValue: LicenseManager(store: Store()))
@@ -25,6 +32,7 @@ public struct ShipToScrollApp: App {
         // we can lay out freely rather than a list of menu items.
         MenuBarExtra {
             MenuBarView(coordinator: coordinator)
+                .preferredColorScheme(.light)
         } label: {
             MenuBarLabel(coordinator: coordinator)
                 .modifier(LaunchRouter(coordinator: coordinator, license: license))
@@ -35,18 +43,21 @@ public struct ShipToScrollApp: App {
         Window("ShipToScroll", id: "onboarding") {
             OnboardingWindow()
                 .environmentObject(coordinator)
+                .preferredColorScheme(.light)
         }
         .windowResizability(.contentSize)
         .commandsRemoved()
 
         Window("Licence", id: "license") {
             LicenseWindow(license: license)
+                .preferredColorScheme(.light)
         }
         .windowResizability(.contentSize)
         .commandsRemoved()
 
         Window("Settings", id: "settings") {
             SettingsWindow(coordinator: coordinator)
+                .preferredColorScheme(.light)
         }
         .windowResizability(.contentSize)
         .commandsRemoved()
@@ -54,6 +65,7 @@ public struct ShipToScrollApp: App {
         Window("Your week", id: "dashboard") {
             DashboardWindow()
                 .environmentObject(coordinator)
+                .preferredColorScheme(.light)
         }
         .defaultSize(width: DashboardMetrics.minWidth, height: DashboardMetrics.minHeight)
         .commandsRemoved()
