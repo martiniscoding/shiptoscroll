@@ -1,10 +1,11 @@
 ---
 /**
- * The lamb mascot cycling through its moods on its own. Three sets so no
+ * The lamb mascot cycling through its moods on its own. Four sets so no
  * two lambs on a page say the same thing: `block` nags about tabs, `how`
- * narrates the fill-the-vault loop, and `quiet` drops the speech bubble
- * and just changes expression — for the footer, /locked and /404, where
- * there is no room for a line.
+ * narrates the fill-the-vault loop, `quiet` drops the speech bubble and
+ * just changes expression — for the footer and /404 — and `locked` is
+ * the same silent cycle but opening on the angry lamb, which is the one
+ * face a blocked user has earned.
  *
  * The three paintings are stacked and cross-faded, so a mood change costs
  * no layout and never flashes an unloaded image. The cycle is an
@@ -12,15 +13,16 @@
  * the state rendered in the HTML.
  */
 import { Image } from "astro:assets";
+import lambAngry from "../assets/lamb-angry.png";
 import lambCalm from "../assets/lamb-calm.png";
 import lambCelebrating from "../assets/lamb-celebrating.png";
 import lambUnimpressed from "../assets/lamb-unimpressed.png";
 
-type Mood = "unimpressed" | "calm" | "celebrating";
+type Mood = "unimpressed" | "calm" | "celebrating" | "angry";
 
 interface Props {
-  /** Which set the lamb runs through. `quiet` has no speech bubble. */
-  set?: "block" | "how" | "quiet";
+  /** Which set the lamb runs through. `quiet` and `locked` have no bubble. */
+  set?: "block" | "how" | "quiet" | "locked";
   /** Mood to open on. The set is rotated to start there. */
   start?: Mood;
   /** Rendered box for the lamb, in px. */
@@ -41,11 +43,12 @@ const {
   class: className,
 } = Astro.props;
 
-const art = [
-  { mood: "unimpressed", src: lambUnimpressed },
-  { mood: "calm", src: lambCalm },
-  { mood: "celebrating", src: lambCelebrating },
-] as const;
+const art = {
+  unimpressed: lambUnimpressed,
+  calm: lambCalm,
+  celebrating: lambCelebrating,
+  angry: lambAngry,
+} as const;
 
 /**
  * One loop of the lamb's inner life. Each set is a small arc rather than
@@ -77,14 +80,30 @@ const sets = {
     { mood: "celebrating", line: "", hold: 4600 },
     { mood: "unimpressed", line: "", hold: 5000 },
   ],
+  // /locked, where the lamb has just shut a tab in someone's face. It opens
+  // angry and then softens, because the page is a nudge back to work and not
+  // a telling-off: the last thing it says is that the vault can be filled.
+  locked: [
+    { mood: "angry", line: "", hold: 5600 },
+    { mood: "unimpressed", line: "", hold: 5000 },
+    { mood: "calm", line: "", hold: 5200 },
+    { mood: "celebrating", line: "", hold: 4600 },
+  ],
 } as const;
 
-const showBubble = set !== "quiet";
+const showBubble = set !== "quiet" && set !== "locked";
 
 /* Rotate the set so it opens on `start`, keeping the loop order intact. */
 const base = sets[set];
 const from = start ? base.findIndex((m) => m.mood === start) : 0;
 const moods = from > 0 ? [...base.slice(from), ...base.slice(0, from)] : base;
+
+/* Only the moods this set actually reaches get a frame: every frame is a
+   real image request, and the footer has no use for the angry lamb. */
+const frames = [...new Set(moods.map((m) => m.mood))].map((mood) => ({
+  mood,
+  src: art[mood],
+}));
 ---
 
 <div
@@ -101,7 +120,7 @@ const moods = from > 0 ? [...base.slice(from), ...base.slice(0, from)] : base;
     aria-label={label ?? "The ShipToScroll lamb, changing its mind about your tabs."}
   >
     {
-      art.map(({ mood, src }) => (
+      frames.map(({ mood, src }) => (
         <Image
           class:list={["moodlamb__frame", mood === moods[0].mood && "is-on"]}
           data-frame={mood}

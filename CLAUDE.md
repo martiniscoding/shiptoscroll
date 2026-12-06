@@ -262,7 +262,8 @@ Steps 2–6 have a progress bar, "Step X of 7", Back and Continue.
   shiptoscroll.com, for posting on X.
 
 ### 5.4 Lock page (on the website)
-`/locked?site=x.com`: lake background, unimpressed lamb, "Your feed can wait.",
+`/locked?site=x.com`: lake background, angry lamb softening to calm, "Your
+feed can wait.",
 "{site} is locked. Ship a feature or solve a problem to fill your vault.",
 terminal card, "Use an emergency pass" link. noindex.
 
@@ -271,13 +272,18 @@ terminal card, "Use an emergency pass" link. noindex.
 ## 6. Brand and design system
 
 - Mascot: **a lamb** with a navy face, white cloud-like wool and a blue `</>`
-  badge. Three moods: **calm** (default, menu, onboarding), **unimpressed**
-  (lock page, blocked attempts, passes), **celebrating** (pushes, solves,
-  onboarding done). Assets: `lamb-calm.png`, `lamb-unimpressed.png`,
-  `lamb-celebrating.png`, `app-icon.png`.
-- Voice: calm, slightly witty, never angry or guilt-heavy. The lamb's word is
-  **"meh"**. Use it in a few key moments only (lock, passes, quitting).
-  Bad days read "Tomorrow's a new vault," not red warnings.
+  badge. Four moods: **calm** (default, menu, onboarding), **unimpressed**
+  (blocked attempts, passes, the app's locked menu), **celebrating** (pushes,
+  solves, onboarding done), and **angry** — the website's lock page only, as
+  the first face a blocked visitor sees, before the lamb softens. Assets:
+  `lamb-calm.png`, `lamb-unimpressed.png`, `lamb-celebrating.png`,
+  `app-icon.png`, and `lamb-angry.png` (website only; the app ships three).
+- Voice: calm, slightly witty, never guilt-heavy. The one place the lamb is
+  angry is the moment it shuts a tab in your face, and even there it is a few
+  seconds of indignation rather than a telling-off: the lock page cycles on
+  to calm and ends on celebrating. The lamb's word is **"meh"**. Use it in a
+  few key moments only (lock, passes, quitting). Bad days read "Tomorrow's a
+  new vault," not red warnings.
 - Sound: optional tiny bleat on unlock, at most once per session for "meh",
   with a sound on/off setting (default off for "meh").
 - Colours:
