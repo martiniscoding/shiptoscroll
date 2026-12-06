@@ -77,9 +77,8 @@ private struct ListsTab: View {
 
             List {
                 ForEach(list.targets, id: \.self) { target in
-                    HStack {
-                        Image(systemName: isApp(target) ? "app" : "globe")
-                            .foregroundStyle(Token.muted)
+                    HStack(spacing: 10) {
+                        TargetIcon(target: target)
                         Text(target.name).foregroundStyle(Token.ink)
                         if case .site(let domain, let path, _) = target {
                             Text(domain + (path ?? ""))
@@ -113,11 +112,6 @@ private struct ListsTab: View {
             }
         }
         .padding(18)
-    }
-
-    private func isApp(_ target: Target) -> Bool {
-        if case .app = target { return true }
-        return false
     }
 
     private func addSite() {

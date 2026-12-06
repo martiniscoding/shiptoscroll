@@ -46,20 +46,23 @@ final class OnboardingModel: ObservableObject {
     }
 
     @Published var websites: [Choice] = [
-        site("X", "x.com", on: true, mark: .x),
-        site("YouTube", "youtube.com", on: true, mark: .youtube),
-        site("Instagram", "instagram.com", on: true, mark: .instagram),
-        site("Reddit", "reddit.com", on: true, mark: .reddit),
-        site("LinkedIn", "linkedin.com", on: false, mark: .linkedin),
-        site("Facebook", "facebook.com", on: false, mark: .facebook),
-        site("Netflix", "netflix.com", on: false, mark: .netflix),
-        site("Twitch", "twitch.tv", on: false, mark: .twitch),
-        site("Hacker News", "news.ycombinator.com", on: false, mark: .hackerNews),
+        site("X", "x.com", on: true),
+        site("YouTube", "youtube.com", on: true),
+        site("Instagram", "instagram.com", on: true),
+        site("Reddit", "reddit.com", on: true),
+        site("LinkedIn", "linkedin.com", on: false),
+        site("Facebook", "facebook.com", on: false),
+        site("Netflix", "netflix.com", on: false),
+        site("Twitch", "twitch.tv", on: false),
+        site("Hacker News", "news.ycombinator.com", on: false),
     ]
 
     /// Builds one site row with the domain the engine will actually match.
-    static func site(_ name: String, _ domain: String, on: Bool, mark: BrandMark) -> Choice {
-        Choice(name: name, isOn: on, logo: .mark(mark),
+    /// The mark comes from `BrandMark.forSite`, the same table Settings
+    /// reads, so the two screens can never show a site differently.
+    static func site(_ name: String, _ domain: String, on: Bool) -> Choice {
+        Choice(name: name, isOn: on,
+               logo: BrandMark.forSite(domain: domain).map(Logo.mark),
                target: .site(domain: domain, pathPrefix: nil, name: name))
     }
 
@@ -84,9 +87,14 @@ final class OnboardingModel: ObservableObject {
             newSite = ""
             return
         }
-        // A site the user typed has no mark of its own.
         guard let target = Target.site(fromUserInput: name) else { return }
-        websites.append(.init(name: target.name, isOn: true, target: target))
+        // A typed site gets a mark too when we happen to have drawn one;
+        // anything else shows the plain globe.
+        var logo: Logo?
+        if case .site(let domain, _, _) = target {
+            logo = BrandMark.forSite(domain: domain).map(Logo.mark)
+        }
+        websites.append(.init(name: target.name, isOn: true, logo: logo, target: target))
         newSite = ""
     }
 
