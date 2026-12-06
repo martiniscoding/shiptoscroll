@@ -13,6 +13,7 @@
  * the state rendered in the HTML.
  */
 import { Image } from "astro:assets";
+import AngerMarks from "./AngerMarks.astro";
 import lambAngry from "../assets/lamb-angry.png";
 import lambCalm from "../assets/lamb-calm.png";
 import lambCelebrating from "../assets/lamb-celebrating.png";
@@ -88,6 +89,10 @@ const sets = {
 
 const showBubble = set !== "quiet" && set !== "locked";
 
+/* Only the lock page gets the anger marks: they belong to the angry lamb,
+   and it is the only set that holds that mood. */
+const showAnger = set === "locked";
+
 /* Rotate the set so it opens on `start`, keeping the loop order intact. */
 const base = sets[set];
 const from = start ? base.findIndex((m) => m.mood === start) : 0;
@@ -128,6 +133,8 @@ const frames = [...new Set(moods.map((m) => m.mood))].map((mood) => ({
         />
       ))
     }
+
+    {showAnger && <AngerMarks />}
   </div>
 </div>
 

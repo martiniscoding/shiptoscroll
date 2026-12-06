@@ -1,0 +1,130 @@
+---
+/**
+ * The throbbing anger marks around the lock-page lamb.
+ *
+ * The lamb's artwork used to have one of these painted on its wool, which
+ * meant it could never move. It has been erased from the PNG and redrawn
+ * here as SVG, so the original mark is now the first entry in the list
+ * below — same place, same size, same red — just alive, with four more
+ * popping around it.
+ *
+ * The glyph is the manga anger vein: one hook, rotated four times around
+ * the centre, drawn as a round-capped stroke so it stays chunky at any size.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+
+/**
+ * x/y are the mark's centre and `size` its width, both as a percentage of
+ * the lamb *image* box — not the square art box, which is wider than the
+ * painting (see .anger below). `rotate` tilts it, and `delay` keeps the
+ * five of them off each other's beat: throbbing in unison looks like a
+ * loading spinner, not temper.
+ */
+const marks = [
+  // Where the painted one was, measured off the original artwork.
+  { x: 68.5, y: 28.8, size: 11, rotate: 0, delay: 0, dur: 1.15 },
+  // Up by the navy impact dashes the lamb already has.
+  { x: 13, y: 9.5, size: 9.5, rotate: -14, delay: 0.28, dur: 1.3 },
+  // Floating clear of the wool, so the temper isn't all on its head.
+  { x: 93, y: 50, size: 8.5, rotate: 11, delay: 0.62, dur: 1.2 },
+  { x: 7.5, y: 63, size: 8, rotate: -9, delay: 0.88, dur: 1.35 },
+  { x: 87, y: 13, size: 7, rotate: 18, delay: 1.05, dur: 1.25 },
+];
+---
+
+<div class:list={["anger", className]} aria-hidden="true">
+  {
+    marks.map((m) => (
+      <span
+        class="anger__spot"
+        style={`left:${m.x}%; top:${m.y}%; width:${m.size}%; --anger-rotate:${m.rotate}deg; --anger-delay:${m.delay}s; --anger-dur:${m.dur}s`}
+      >
+        <svg class="anger__mark" viewBox="0 0 100 100" focusable="false">
+          <g
+            fill="none"
+            stroke="currentColor"
+            stroke-width="12"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            {/* One hook, then the same hook at 90, 180 and 270 degrees. */}
+            <path d="M50 14 L50 36 L28 36" />
+            <path d="M86 50 L64 50 L64 28" />
+            <path d="M50 86 L50 64 L72 64" />
+            <path d="M14 50 L36 50 L36 72" />
+          </g>
+        </svg>
+      </span>
+    ))
+  }
+</div>
+
+<style>
+  /**
+   * The art box is square but the painting inside it is 608x639 and sits
+   * centred under object-fit: contain, so a percentage of the box is not a
+   * percentage of the lamb. Matching the painting's aspect ratio here puts
+   * the marks back in the lamb's own coordinates.
+   */
+  .anger {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    aspect-ratio: 608 / 639;
+    pointer-events: none;
+  }
+
+  .anger__spot {
+    position: absolute;
+    aspect-ratio: 1;
+    /* Centre the mark on its coordinates, and hold its tilt here so the
+       animation below is free to own `transform` on the svg itself. */
+    transform: translate(-50%, -50%) rotate(var(--anger-rotate, 0deg));
+    color: #f03941;
+  }
+
+  .anger__mark {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-origin: 50% 50%;
+    animation: anger-throb var(--anger-dur, 1.2s) ease-in-out
+      var(--anger-delay, 0s) infinite;
+  }
+
+  /* Two beats and a rest: a vein popping, not a pulsing dot. */
+  @keyframes anger-throb {
+    0% {
+      transform: scale(0.8);
+      opacity: 0.72;
+    }
+    16% {
+      transform: scale(1.16);
+      opacity: 1;
+    }
+    32% {
+      transform: scale(0.95);
+    }
+    48% {
+      transform: scale(1.08);
+    }
+    70%,
+    100% {
+      transform: scale(0.8);
+      opacity: 0.72;
+    }
+  }
+
+  /* The marks are the point, the popping is not: keep them, drop the beat. */
+  @media (prefers-reduced-motion: reduce) {
+    .anger__mark {
+      animation: none;
+    }
+  }
+</style>
