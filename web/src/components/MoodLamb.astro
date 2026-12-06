@@ -3,9 +3,9 @@
  * The lamb mascot cycling through its moods on its own. Four sets so no
  * two lambs on a page say the same thing: `block` nags about tabs, `how`
  * narrates the fill-the-vault loop, `quiet` drops the speech bubble and
- * just changes expression — for the footer and /404 — and `locked` is
- * the same silent cycle but opening on the angry lamb, which is the one
- * face a blocked user has earned.
+ * just changes expression — for the footer and /404 — and `locked` is a
+ * single frozen frame of the angry lamb, which is the one face a blocked
+ * user has earned.
  *
  * The three paintings are stacked and cross-faded, so a mood change costs
  * no layout and never flashes an unloaded image. The cycle is an
@@ -80,15 +80,10 @@ const sets = {
     { mood: "celebrating", line: "", hold: 4600 },
     { mood: "unimpressed", line: "", hold: 5000 },
   ],
-  // /locked, where the lamb has just shut a tab in someone's face. It opens
-  // angry and then softens, because the page is a nudge back to work and not
-  // a telling-off: the last thing it says is that the vault can be filled.
-  locked: [
-    { mood: "angry", line: "", hold: 5600 },
-    { mood: "unimpressed", line: "", hold: 5000 },
-    { mood: "calm", line: "", hold: 5200 },
-    { mood: "celebrating", line: "", hold: 4600 },
-  ],
+  // /locked, where the lamb has just shut a tab in someone's face. One mood
+  // and it stays there: a lamb that softens to a smile while you are still
+  // staring at a blocked site undoes the whole point of the page.
+  locked: [{ mood: "angry", line: "", hold: 0 }],
 } as const;
 
 const showBubble = set !== "quiet" && set !== "locked";
@@ -145,6 +140,10 @@ const frames = [...new Set(moods.map((m) => m.mood))].map((mood) => ({
     const art = root.querySelector("[data-art]");
     const frames = root.querySelectorAll("[data-frame]");
     if (!art || !frames.length) return;
+
+    // A one-mood set (/locked) is a still image: nothing to cycle to, and
+    // nothing to click, so leave the rendered frame exactly as it is.
+    if (moods.length < 2) return;
 
     // Reduced motion drops the bob and the cross-fade (the stylesheet does
     // that part) and slows the cycle down. It never stops it: the changing
