@@ -111,23 +111,26 @@ extension OnboardingModel {
 
     /// Asks a browser a harmless question, which is what makes macOS show
     /// the Automation prompt (CLAUDE.md section 4.3).
+    ///
+    /// The question is an Apple Event, so it waits on the browser and must
+    /// not run on the main thread; `permission(for:)` is async for that
+    /// reason, and the button stays live while the prompt is up.
     func requestPermission(for row: OnboardingModel.Browser, using monitor: BrowserMonitor) {
         guard let browser = SupportedBrowser.allCases.first(where: { $0.name == row.name })
         else { return }
 
-        // The browser has to be running for the prompt to appear at all.
-        if !browser.isRunning,
-           let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: browser.bundleID) {
-            let config = NSWorkspace.OpenConfiguration()
-            config.activates = false
-            NSWorkspace.shared.openApplication(at: url, configuration: config) { _, _ in
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                    self.applyPermission(browser, monitor.permission(for: browser), row: row)
-                }
+        Task { @MainActor in
+            // The browser has to be running for the prompt to appear at all.
+            if !browser.isRunning,
+               let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: browser.bundleID) {
+                let config = NSWorkspace.OpenConfiguration()
+                config.activates = false
+                _ = try? await NSWorkspace.shared.openApplication(at: url, configuration: config)
+                // Launching is not the same as being ready to answer.
+                try? await Task.sleep(nanoseconds: 1_500_000_000)
             }
-            return
+            applyPermission(browser, await monitor.permission(for: browser), row: row)
         }
-        applyPermission(browser, monitor.permission(for: browser), row: row)
     }
 
     private func applyPermission(_ browser: SupportedBrowser,

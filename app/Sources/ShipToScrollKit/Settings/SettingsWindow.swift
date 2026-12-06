@@ -292,6 +292,9 @@ private struct RulesTab: View {
 private struct GeneralTab: View {
     @ObservedObject var coordinator: Coordinator
     @State private var exported: String?
+    /// Automation permission per browser, filled in off the main thread.
+    /// Empty means "not asked yet", which the view shows as "Checking…".
+    @State private var permissions: [SupportedBrowser: BrowserMonitor.Permission] = [:]
 
     var body: some View {
         Form {
@@ -352,10 +355,12 @@ private struct GeneralTab: View {
                     HStack {
                         Text(browser.name)
                         Spacer()
-                        switch coordinator.browsers.permission(for: browser) {
+                        // Read from state, never asked here: see `checkPermissions`.
+                        switch permissions[browser] {
                         case .granted: Text("Allowed").foregroundStyle(Token.muted)
                         case .denied:  Button("Open System Settings") { LoginItem.openAutomationSettings() }
                         case .unknown: Text("Not running").foregroundStyle(Token.muted)
+                        case nil:      Text("Checking…").foregroundStyle(Token.muted)
                         }
                     }
                 }
@@ -363,6 +368,29 @@ private struct GeneralTab: View {
         }
         .formStyle(.grouped)
         .padding(4)
+        .task { await checkPermissions() }
+        // A browser the user started (or allowed) while they were away shows
+        // up when they come back, without a poll running the whole time.
+        .onReceive(NotificationCenter.default.publisher(
+            for: NSApplication.didBecomeActiveNotification)
+        ) { _ in
+            Task { await checkPermissions() }
+        }
+    }
+
+    /// Asks each installed browser whether we may automate it.
+    ///
+    /// This cannot happen in `body`: the question is an Apple Event, which
+    /// blocks and pumps a nested event loop until the browser answers, and
+    /// doing that mid-layout crashed the app (AttributeGraph aborts when
+    /// SwiftUI re-enters its own update). Asking here instead means the
+    /// answers arrive a moment after the window opens, which is fine, and
+    /// the browsers are asked once rather than on every redraw.
+    private func checkPermissions() async {
+        for browser in SupportedBrowser.installed {
+            let state = await coordinator.browsers.permission(for: browser)
+            permissions[browser] = state
+        }
     }
 
     private func exportHistory() {

@@ -15,6 +15,11 @@ import AppKit
 ///    (our app, that browser) pair. Until they say yes, every call fails with
 ///    `errAEEventNotPermitted` (-1743). `permission(for:)` reports that so
 ///    onboarding can show Allow / Allowed per browser.
+///
+/// Point 1 is not only about responsiveness. While an Apple Event waits it
+/// pumps a nested event loop, so on the main thread it can re-enter AppKit's
+/// layout pass. That is why nothing here may be called from a SwiftUI
+/// `body`, and why `permission(for:)` is async.
 public final class BrowserMonitor: @unchecked Sendable {
 
     public enum Permission: Equatable, Sendable {
@@ -137,7 +142,25 @@ public final class BrowserMonitor: @unchecked Sendable {
     /// Asks the browser a harmless question to find out whether automation
     /// has been allowed. Running this is what makes macOS show the prompt in
     /// the first place, so onboarding calls it behind the Allow button.
-    public func permission(for browser: SupportedBrowser) -> Permission {
+    ///
+    /// Async, and deliberately so. An Apple Event is synchronous and pumps a
+    /// nested event loop while it waits for the other app to answer. Run on
+    /// the main thread, that nested loop re-enters AppKit's display cycle:
+    /// called from inside a SwiftUI `body` it re-entered `NSHostingView
+    /// .layout()` mid-update and AttributeGraph aborted the process. Off the
+    /// main thread there is no layout pass to re-enter, and the UI keeps
+    /// drawing while a wedged browser takes its time.
+    public func permission(for browser: SupportedBrowser) async -> Permission {
+        await withCheckedContinuation { continuation in
+            queue.async {
+                continuation.resume(returning: self.permissionNow(browser))
+            }
+        }
+    }
+
+    /// The question itself. Private, because the only safe way to ask it is
+    /// the async form above.
+    private func permissionNow(_ browser: SupportedBrowser) -> Permission {
         guard browser.isRunning else { return .unknown }
         var error: NSDictionary?
         let script = NSAppleScript(source: "tell application \"\(browser.name)\" to count windows")
